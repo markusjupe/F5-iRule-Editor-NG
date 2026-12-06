@@ -12,9 +12,16 @@
 --c-b0:#ffd700;--c-b1:#da70d6;--c-b2:#4fc1ff;--c-p:#8b95a5;--mono:Consolas,"Cascadia Mono","Courier New",monospace}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--text);font:13px/1.4 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;height:100vh;overflow:hidden}
+body{background:var(--bg);color:var(--text);font:13px/1.4 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:auto auto 1fr auto;height:100vh;overflow:hidden}
 header.top{display:flex;align-items:center;gap:10px;padding:7px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .brand{font-size:15px;white-space:nowrap}.brand b{color:var(--accent)}
+#doctabs{display:flex;gap:2px;align-items:flex-end;background:var(--gut);padding:4px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;min-height:30px}
+.dtab{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid var(--line);border-bottom:none;border-radius:6px 6px 0 0;background:var(--panel);color:var(--muted);cursor:pointer;font-size:12px;max-width:220px}
+.dtab.on{background:var(--panel2);color:var(--text);border-color:var(--accent)}
+.dtab-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dtab-x{padding:0 5px;border:none;background:none;color:var(--muted);font-size:14px;line-height:1.2}
+.dtab-x:hover{color:var(--err)}
+.dtab-add{padding:2px 9px;font-size:14px;line-height:1.2}
 .fname{color:#ffe066;font-weight:700;font-size:12px;margin-left:6px}
 .actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}
 button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:5px 10px;cursor:pointer;font:inherit}
@@ -131,7 +138,7 @@ button{display:inline-flex;align-items:center;gap:0}
 <header class="top">
   <div class="brand"><img class="brand-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjRkNWUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYjgwMDFmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCNnKSIvPgogIDxwYXRoIGQ9Ik0yNCAxNGMtNSAwLTcgMi42LTcgN3Y4YzAgMy0xLjYgNS00LjUgNiAyLjkgMSA0LjUgMyA0LjUgNnY4YzAgNC40IDIgNyA3IDciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik00MCAxNGM1IDAgNyAyLjYgNyA3djhjMCAzIDEuNiA1IDQuNSA2LTIuOSAxLTQuNSAzLTQuNSA2djhjMCA0LjQtMiA3LTcgNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iNC41IiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo=" alt="" width="20" height="20"><b>F5 iRule Editor NG</b> <span class="fname" id="fname"></span></div>
   <div class="actions">
-    <button id="btnNew" title="New blank iRule"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg>New</button>
+    <button id="btnNew" title="New tab with a blank iRule"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg>New</button>
     <button id="btnOpen" title="Open a .tcl file (or drop it on the window)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Open</button>
     <button id="btnSave" title="Save as .tcl (Ctrl+S)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3"/><path d="M7 21v-7h10v7"/></svg>Save</button>
     <button id="btnCopy" title="Copy the source to the clipboard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy</button>
@@ -145,10 +152,12 @@ button{display:inline-flex;align-items:center;gap:0}
       <button id="modeView" title="Read-only, highlighted view"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Viewer</button>
     </div>
     <button id="btnCheck" title="Run the syntax check now"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Check now</button>
+    <button id="btnSum" title="Add or verify a SHA-256 checksum of this rule (first line)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M9 12l2 2 4-4"/></svg>Checksum</button>
     <label class="chk"><input type="checkbox" id="autoCheck" checked> auto-check</label>
     <input type="file" id="fileInput" accept=".tcl,.irul,.txt,text/plain" hidden>
   </div>
 </header>
+<div id="doctabs"></div>
 
 <div id="modal" class="modal" hidden>
   <div class="box" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -635,6 +644,9 @@ const TEMPLATE = '# iRule: default\n# Purpose: log each HTTP request and answer 
 
 const S = { name: 'untitled.tcl', baseline: null, analysis: { diags: [], blocks: [], procs: [] },
             mode: 'edit', tab: 'ex', query: '', timer: null, saveTimer: null, cur: { line: 1, col: 1 } };
+// Open documents (tabs). The active one is shown in the editor and described by S; syncActive() copies it back.
+const DOCS = [];
+let CUR = 0;
 
 /* ---------- document handling ---------- */
 function isModified() { return ed.value !== S.baseline; }
@@ -680,6 +692,7 @@ function updateTitle() {
   const mod = isModified();
   $('fname').textContent = S.name + (mod ? ' •' : '');
   document.title = (mod ? '• ' : '') + S.name + ' – F5 iRule Editor NG';
+  renderTabs();
 }
 
 function toast(msg) {
@@ -837,17 +850,104 @@ function loadExample(i) {
   setMode('edit');
 }
 
+/* ---------- tabs: several documents open at once ---------- */
+function docModified(d) { return d.baseline === null || d.text !== d.baseline; }
+
+// Copy the editor's document into its tab entry
+function syncActive() {
+  const d = DOCS[CUR];
+  if (!d) return;
+  d.name = S.name; d.text = ed.value; d.baseline = S.baseline;
+}
+
+// Show the active tab in the editor
+function loadActive() {
+  const d = DOCS[CUR];
+  S.name = d.name; S.baseline = d.baseline;
+  ed.value = d.text;
+  scroller.scrollTop = 0; scroller.scrollLeft = 0;
+  refresh(true);
+  renderList();
+}
+
+function switchDoc(i) {
+  if (i === CUR || i < 0 || i >= DOCS.length) return;
+  syncActive();
+  CUR = i;
+  loadActive();
+}
+
+// Open a document in a new tab and show it
+function addDoc(text, name, isBaseline) {
+  syncActive();
+  DOCS.push({ name: name, text: text.replace(/\r\n?/g, '\n'), baseline: null });
+  CUR = DOCS.length - 1;
+  setDoc(text, name, isBaseline);
+}
+
+function closeDoc(i) {
+  syncActive();
+  const d = DOCS[i];
+  if (docModified(d) && !confirm('Close "' + d.name + '" without saving?')) return;
+  if (DOCS.length === 1) {
+    DOCS[0] = { name: 'untitled.tcl', text: TEMPLATE, baseline: null };
+    CUR = 0;
+    loadActive();
+    return;
+  }
+  DOCS.splice(i, 1);
+  if (i < CUR) {
+    CUR--;
+    renderTabs();
+  } else if (i === CUR) {
+    CUR = Math.min(i, DOCS.length - 1);
+    loadActive();
+  } else {
+    renderTabs();
+  }
+}
+
+function renderTabs() {
+  const bar = $('doctabs');
+  if (!bar) return;
+  bar.textContent = '';
+  DOCS.forEach((d, i) => {
+    const active = i === CUR;
+    const name = active ? S.name : d.name;
+    const mod = active ? isModified() : docModified(d);
+    const tab = document.createElement('div');
+    tab.className = 'dtab' + (active ? ' on' : '');
+    tab.title = name;
+    const label = document.createElement('span');
+    label.className = 'dtab-name';
+    label.textContent = name + (mod ? ' •' : '');
+    label.addEventListener('click', () => switchDoc(i));
+    const x = document.createElement('button');
+    x.className = 'dtab-x';
+    x.title = 'Close tab';
+    x.textContent = '×';
+    x.addEventListener('click', () => closeDoc(i));
+    tab.append(label, x);
+    bar.appendChild(tab);
+  });
+  const add = document.createElement('button');
+  add.className = 'dtab-add';
+  add.title = 'New tab';
+  add.textContent = '+';
+  add.addEventListener('click', newDoc);
+  bar.appendChild(add);
+}
+
 /* ---------- file operations ---------- */
 function newDoc() {
-  if (!confirmDiscard()) return;
-  setDoc(TEMPLATE, 'untitled.tcl', false);
+  addDoc(TEMPLATE, 'untitled.tcl', false);
   setMode('edit');
 }
 
 async function openFile(file) {
-  if (!file || !confirmDiscard()) return;
+  if (!file) return;
   const text = await file.text();
-  setDoc(text, file.name, true);
+  addDoc(text, file.name, true);
   renderList();
 }
 
@@ -930,13 +1030,28 @@ function copySource() {
 function saveDraftSoon() {
   clearTimeout(S.saveTimer);
   S.saveTimer = setTimeout(() => {
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ name: S.name, text: ed.value })); } catch (_) {}
+    syncActive();
+    const snap = { v: 2, cur: CUR, tabs: DOCS.map(d => ({ name: d.name, text: d.text })) };
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(snap)); } catch (_) {}
   }, 400);
 }
+// Accepts the tab format (v2) and the single-document format of earlier versions
 function loadDraft() {
   try {
     const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
-    return d && typeof d.text === 'string' ? d : null;
+    if (!d) return null;
+    if (Array.isArray(d.tabs)) {
+      const tabs = d.tabs
+        .filter(t => t && typeof t.text === 'string')
+        .map(t => ({ name: String(t.name || 'untitled.tcl'), text: t.text, baseline: null }));
+      if (!tabs.length) return null;
+      const cur = Math.min(Math.max(0, Number(d.cur) || 0), tabs.length - 1);
+      return { tabs: tabs, cur: cur };
+    }
+    if (typeof d.text === 'string') {
+      return { tabs: [{ name: String(d.name || 'default.tcl'), text: d.text, baseline: null }], cur: 0 };
+    }
+    return null;
   } catch (_) { return null; }
 }
 
@@ -1040,7 +1155,10 @@ window.addEventListener('drop', e => {
   const f = e.dataTransfer && e.dataTransfer.files[0];
   if (f) openFile(f);
 });
-window.addEventListener('beforeunload', e => { if (isModified()) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => {
+  syncActive();
+  if (DOCS.some(docModified)) { e.preventDefault(); e.returnValue = ''; }
+});
 
 /* ===================== AUTOCOMPLETE: event declarations ===================== */
 const AC = { items: [], sel: 0, start: 0, end: 0, indent: '', open: false };
@@ -1364,10 +1482,13 @@ document.addEventListener('keydown', e => {
 (function init() {
   const draft = loadDraft();
   if (draft) {
-    setDoc(draft.text, draft.name, false);
+    DOCS.push(...draft.tabs);
+    CUR = draft.cur;
   } else {
-    setDoc(TEMPLATE, 'default.tcl', true);
+    DOCS.push({ name: 'default.tcl', text: TEMPLATE, baseline: TEMPLATE });
+    CUR = 0;
   }
+  loadActive();
   setTab('ex');
   setMode('edit');
 })();
@@ -1876,6 +1997,47 @@ document.addEventListener('keydown', e => {
     aiSugDismiss();
   }
 }, true);
+
+/* ===================== SHA-256 checksum inside the iRule ===================== */
+// The checksum is kept as the first line of the rule: "# SHA-256: <64 hex digits>".
+// It covers the rule text without that line, so the Checksum button can verify it later
+// and detect any change made after the checksum was written.
+const SUM_LINE_RE = /^# SHA-256: [0-9a-f]{64}\n?/m;
+
+function sumBody(text) {
+  return text.replace(SUM_LINE_RE, '');
+}
+
+async function sumHex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// Verify the stored checksum; if it is missing or outdated, write a new one as the first line
+async function checksumRun() {
+  if (!window.crypto || !crypto.subtle) {
+    toast('Checksum needs a secure browser context (open the app as a local file or over https)');
+    return;
+  }
+  const text = ed.value;
+  const body = sumBody(text);
+  const hex = await sumHex(body);
+  const m = SUM_LINE_RE.exec(text);
+  if (m && m[0].indexOf(hex) !== -1) {
+    toast('Checksum verified: the rule matches its SHA-256');
+    return;
+  }
+  const next = '# SHA-256: ' + hex + '\n' + body;
+  ed.focus();
+  ed.select();
+  if (!document.execCommand('insertText', false, next)) {
+    ed.value = next;
+    ed.dispatchEvent(new Event('input'));
+  }
+  toast((m ? 'Checksum updated: ' : 'Checksum added: ') + hex.slice(0, 16) + '…');
+}
+
+$('btnSum').addEventListener('click', checksumRun);
 
 </script>
 </body>

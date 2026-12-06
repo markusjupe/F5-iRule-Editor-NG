@@ -43,6 +43,13 @@ static syntax checker, and 39 example iRules.
   severity and marked in the line-number gutter. Click a problem to jump to it.
 - **Examples:** 39 sample iRules are built in, with a short description and the
   events each one uses. Load one, or filter the list by name, event, or text.
+- **Tabs:** several iRules can be open at once, each in its own tab. New (or the +
+  button) opens a blank tab, Open adds the file in a new tab, and a tab shows an
+  unsaved mark until it is saved. Close a tab with its × button; closing an unsaved
+  tab asks first.
+- **SHA-256 checksum:** the Checksum button writes the SHA-256 of the rule as the first
+  line (`# SHA-256: ...`), computed over the rest of the text. Press it again to
+  verify: it reports "verified" if the rule is unchanged, otherwise it updates the line.
 - **Open and drop:** open a `.tcl` file with the Open button, or drag it onto
   the window.
 - **Draft autosave:** your last text is kept in the browser's local storage, so
