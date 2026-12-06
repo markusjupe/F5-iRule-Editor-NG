@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>iRule Editor &amp; Viewer</title>
+<title>F5 iRule Editor NG</title>
 <style>
 :root{--bg:#0e1116;--panel:#151a22;--panel2:#1c222c;--line:#2a313c;--text:#d8dee9;--muted:#8b95a5;--accent:#4aa3ff;
 --err:#ff6b6b;--warn:#f5b94a;--info:#7cb8ff;--ok:#7ddc9a;--gut:#11151c;
@@ -123,7 +123,7 @@ button.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><b>iRule</b> Editor &amp; Viewer <span class="fname" id="fname"></span></div>
+  <div class="brand"><b>F5 iRule Editor NG</b> <span class="fname" id="fname"></span></div>
   <div class="actions">
     <button id="btnNew" title="New blank iRule">New</button>
     <button id="btnOpen" title="Open a .tcl file (or drop it on the window)">Open</button>
@@ -622,7 +622,8 @@ const LH = 20; // line height in px, must match the CSS
 const SEV_RANK = { error: 3, warning: 2, info: 1 };
 const SEV_LABEL = { error: 'Error', warning: 'Warning', info: 'Info' };
 const DRAFT_KEY = 'irule-editor:draft';
-const TEMPLATE = '# iRule: untitled\n# Purpose: describe what this rule does.\nwhen HTTP_REQUEST {\n    # your logic here\n}\n';
+// Default iRule: shown on start (when there is no saved draft) and by New
+const TEMPLATE = '# iRule: default\n# Purpose: log each HTTP request and answer /health locally.\n# Events:  HTTP_REQUEST\n\nwhen HTTP_REQUEST {\n    if { [HTTP::uri] equals "/health" } {\n        HTTP::respond 200 content "OK" Content-Type "text/plain"\n        return\n    }\n    log local0. "Request: [IP::client_addr] [HTTP::method] [HTTP::host][HTTP::uri]"\n}\n';
 
 const S = { name: 'untitled.tcl', baseline: null, analysis: { diags: [], blocks: [], procs: [] },
             mode: 'edit', tab: 'ex', query: '', timer: null, saveTimer: null, cur: { line: 1, col: 1 } };
@@ -670,7 +671,7 @@ function sizeCode() {
 function updateTitle() {
   const mod = isModified();
   $('fname').textContent = S.name + (mod ? ' •' : '');
-  document.title = (mod ? '• ' : '') + S.name + ' – iRule Editor';
+  document.title = (mod ? '• ' : '') + S.name + ' – F5 iRule Editor NG';
 }
 
 function toast(msg) {
@@ -890,7 +891,7 @@ function cleanFileName(raw) {
 function showAbout() {
   openModal('About',
     '<div class="about">' +
-    '<p><b>iRule Editor &amp; Viewer</b></p>' +
+    '<p><b>F5 iRule Editor NG</b></p>' +
     '<p>Single-file HTML editor, viewer and syntax checker for F5 BIG-IP iRules (Tcl), ' +
     'with example rules and the F5 iRules reference.</p>' +
     '<p><b>Author:</b> markusjupe</p>' +
@@ -1357,8 +1358,7 @@ document.addEventListener('keydown', e => {
   if (draft) {
     setDoc(draft.text, draft.name, false);
   } else {
-    const ex = EXAMPLES.find(x => x.file === 'http_extension_filter.tcl') || EXAMPLES[0];
-    if (ex) setDoc(ex.code, ex.file, true); else setDoc(TEMPLATE, 'untitled.tcl', false);
+    setDoc(TEMPLATE, 'default.tcl', true);
   }
   setTab('ex');
   setMode('edit');

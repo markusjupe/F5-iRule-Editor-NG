@@ -1,4 +1,4 @@
-# F5 BIG-IP iRule Editor & Viewer
+# F5-iRule-Editor-NG
 
 ![Screenshot of the iRule Editor & Viewer](docs/screenshot.png)
 
@@ -18,7 +18,7 @@
 
 ## About
 
-`irule-editor.html` is a single, self-contained HTML page for writing, reading
+`F5-iRule-Editor-NG.html` is a single, self-contained HTML page for writing, reading
 and checking F5 BIG-IP iRules (Tcl). It needs no server, no installation and no
 internet connection: open the file in a modern browser. It includes an editor
 with syntax highlighting, a read-only viewer, an outline of the event blocks, a
@@ -63,14 +63,14 @@ TMOS version. Namespaces not in the reference are reported as info.
 
 ## Using the editor
 
-1. Open `irule-editor.html` in a browser.
+1. Open `F5-iRule-Editor-NG.html` in a browser.
 2. Pick an example from the list, or press **New** for a blank rule.
 3. Edit in **Editor** mode; check the **Problems** panel as you go.
 4. Use **Viewer** for a read-only view, or **Save** to download the `.tcl` file.
 
 ## Development
 
-The repository holds only the app: `irule-editor.html` is the complete page, with
+The repository holds only the app: `F5-iRule-Editor-NG.html` is the complete page, with
 its CSS, checker, UI and example rules inlined. Edit that file directly. The
 build sources are not kept in this repository.
 
