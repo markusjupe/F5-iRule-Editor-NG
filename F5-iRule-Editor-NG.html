@@ -57,6 +57,7 @@ button{display:inline-flex;align-items:center;gap:0}
 .ln.m-warning{color:var(--warn)}
 .ln.m-info{color:var(--info)}
 .ln.m-error::before,.ln.m-warning::before,.ln.m-info::before{content:"";position:absolute;left:4px;top:7px;width:6px;height:6px;border-radius:50%;background:currentColor}
+.ln.bm{background:rgba(74,163,255,.22);color:var(--text)}
 .ln.flash{background:rgba(74,163,255,.25);color:var(--text)}
 .code{position:relative;flex:0 0 auto;align-self:flex-start}
 .code textarea,.code pre{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:8px 14px;border:0;font:13px/20px var(--mono);white-space:pre;tab-size:4;overflow:hidden;text-align:left;box-sizing:border-box}
@@ -206,6 +207,8 @@ body.names .rail button[aria-pressed="true"]{background:var(--accent);color:#fff
       <label class="chk"><input type="checkbox" id="findCase"> match case</label>
       <span id="findCount" class="fcount"></span>
       <button id="findPrev" title="Find previous (Shift+F3)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Prev</button>
+      <button id="findBm" title="Bookmark every line that matches"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Bookmark all</button>
+      <button id="findBmClear" title="Remove all bookmarks">Clear marks</button>
       <button id="findNext" title="Find next (F3)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>Next</button>
       <button id="findClose" aria-label="Close find">&times;</button>
     </div>
@@ -660,6 +663,8 @@ function analyze(src) {
 const $ = id => document.getElementById(id);
 const ed = $('src'), hl = $('hl'), gut = $('gutter'), scroller = $('scroller'), codeBox = $('code');
 const LH = 20; // line height in px, must match the CSS
+let BM = new Set(); // find bookmarks: line numbers of the active document (see bookmarks.js)
+let BM_BASE = null;
 const SEV_RANK = { error: 3, warning: 2, info: 1 };
 const SEV_LABEL = { error: 'Error', warning: 'Warning', info: 'Info' };
 const DRAFT_KEY = 'irule-editor:draft';
@@ -677,6 +682,7 @@ function isModified() { return ed.value !== S.baseline; }
 
 function setDoc(text, name, isBaseline, enc) {
   if (enc) S.enc = enc;
+  bmReset();
   ed.value = text.replace(/\r\n?/g, '\n');
   S.name = name;
   S.baseline = isBaseline ? ed.value : null;
@@ -744,6 +750,7 @@ function runCheck() {
 }
 
 function renderGutter() {
+  bmSync();
   const count = ed.value.split('\n').length;
   const sev = {};
   for (const d of S.analysis.diags) {
@@ -751,7 +758,7 @@ function renderGutter() {
   }
   let h = '';
   for (let k = 1; k <= count; k++) {
-    h += '<div class="ln' + (sev[k] ? ' m-' + sev[k] : '') + '" data-line="' + k + '">' + k + '</div>';
+    h += '<div class="ln' + (sev[k] ? ' m-' + sev[k] : '') + (BM.has(k) ? ' bm' : '') + '" data-line="' + k + '">' + k + '</div>';
   }
   gut.innerHTML = h;
 }
@@ -883,7 +890,7 @@ function docModified(d) { return d.baseline === null || d.text !== d.baseline; }
 function syncActive() {
   const d = DOCS[CUR];
   if (!d) return;
-  d.name = S.name; d.text = ed.value; d.baseline = S.baseline; d.enc = S.enc;
+  d.name = S.name; d.text = ed.value; d.baseline = S.baseline; d.enc = S.enc; d.bm = [...BM];
 }
 
 // Show the active tab in the editor
@@ -891,6 +898,7 @@ function loadActive() {
   const d = DOCS[CUR];
   S.name = d.name; S.baseline = d.baseline; S.enc = d.enc || 'UTF-8';
   ed.value = d.text;
+  bmLoad(d.bm);
   scroller.scrollTop = 0; scroller.scrollLeft = 0;
   refresh(true);
   renderList();
@@ -2213,6 +2221,65 @@ function namesSet(on) {
 }
 $('btnNames').addEventListener('click', () => namesSet(!document.body.classList.contains('names')));
 try { namesSet(localStorage.getItem(NAMES_KEY) === '1'); } catch (e) { namesSet(false); }
+
+/* ===================== find: bookmark all matching lines ===================== */
+// Bookmarks are line numbers of the active document. BM_BASE is the text they were
+// set against; when the text changes, bookmarks move with their lines.
+function bmReset() {
+  BM = new Set();
+  BM_BASE = null;
+}
+
+function bmLoad(list) {
+  BM = new Set(list || []);
+  BM_BASE = ed.value;
+}
+
+// Map bookmarks from the old text to the new one: lines before or after the changed
+// block keep their number (shifted by the change), lines inside it are kept only when
+// the number of lines did not change.
+function bmRemap(oldT, newT) {
+  const A = oldT.split('\n'), B = newT.split('\n');
+  let p = 0;
+  while (p < A.length && p < B.length && A[p] === B[p]) p++;
+  let s = 0;
+  while (s < A.length - p && s < B.length - p && A[A.length - 1 - s] === B[B.length - 1 - s]) s++;
+  const delta = B.length - A.length;
+  const out = new Set();
+  for (const L of BM) {
+    const i = L - 1;
+    if (i < p) out.add(L);
+    else if (i >= A.length - s) out.add(L + delta);
+    else if (delta === 0) out.add(L);
+  }
+  BM = out;
+}
+
+// Called by renderGutter, so every refresh keeps the bookmarks in step with the text
+function bmSync() {
+  if (BM_BASE === null || BM.size === 0) { BM_BASE = ed.value; return; }
+  if (BM_BASE !== ed.value) bmRemap(BM_BASE, ed.value);
+  BM_BASE = ed.value;
+}
+
+function bmAddMatches() {
+  const list = findMatches();
+  if (!list.length) { findUpdateCount(); return; }
+  bmSync();
+  for (const m of list) BM.add(ed.value.slice(0, m.at).split('\n').length);
+  renderGutter();
+  $('findCount').textContent = BM.size + (BM.size === 1 ? ' line' : ' lines') + ' bookmarked';
+}
+
+function bmClear() {
+  bmSync();
+  BM.clear();
+  renderGutter();
+  findUpdateCount();
+}
+
+$('findBm').addEventListener('click', bmAddMatches);
+$('findBmClear').addEventListener('click', bmClear);
 
 </script>
 </body>
