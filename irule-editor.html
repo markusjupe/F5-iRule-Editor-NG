@@ -94,6 +94,26 @@ button.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
 .box input{width:100%;padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;font:inherit}
 .box .hint{color:var(--err);font-size:12px;min-height:16px;margin-top:6px}
 .mrow{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.findbar{display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.findbar[hidden]{display:none}
+.findbar input[type=search]{flex:0 1 260px;padding:5px 8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;font:inherit}
+.fcount{color:var(--muted);font-size:12px;min-width:90px}
+.ac{position:absolute;z-index:5;background:var(--panel2);border:1px solid var(--accent);border-radius:5px;min-width:260px;max-height:240px;overflow:auto;box-shadow:0 6px 18px rgba(0,0,0,.4);font:13px/20px var(--mono)}
+.ac[hidden]{display:none}
+.ac div{padding:0 10px;cursor:pointer;white-space:pre;color:var(--text)}
+.ac div.sel{background:var(--accent);color:#06121f}
+.box.wide{width:min(780px,95vw)}
+.dg{display:grid;grid-template-columns:200px 1fr;gap:14px}
+.dg-side{display:flex;flex-direction:column;gap:8px;min-width:0}
+.dg-list{max-height:340px;overflow:auto;border-right:1px solid var(--line);padding-right:8px}
+.dg-main{display:flex;flex-direction:column;gap:6px;min-width:0}
+.lbl{display:flex;flex-direction:column;gap:3px;color:var(--muted);font-size:12px}
+.lbl code{color:var(--c-ev)}
+.box select{padding:5px 8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;font:inherit}
+.box textarea{width:100%;min-height:180px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;font:13px/20px var(--mono);padding:6px 8px;resize:vertical}
+.mrow.wrap{flex-wrap:wrap;justify-content:flex-start}
+.dg-out{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:8px;font:12px/16px var(--mono);max-height:200px;overflow:auto;white-space:pre;color:var(--text)}
+.dg-out[hidden]{display:none}
 .about p{margin:6px 0;color:var(--muted)}
 .about b{color:var(--text)}
 @media (max-width:1000px){.layout{grid-template-columns:1fr}.side,.diag{display:none}}
@@ -107,6 +127,8 @@ button.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
     <button id="btnOpen" title="Open a .tcl file (or drop it on the window)">Open</button>
     <button id="btnSave" title="Save as .tcl (Ctrl+S)">Save</button>
     <button id="btnCopy" title="Copy the source to the clipboard">Copy</button>
+    <button id="btnFind" title="Find text (Ctrl+F)">Find</button>
+    <button id="btnDG" title="Create and edit BIG-IP data groups">Data groups</button>
     <button id="btnAbout" title="About this app">About</button>
     <span class="sep"></span>
     <div class="seg">
@@ -120,7 +142,7 @@ button.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
 </header>
 
 <div id="modal" class="modal" hidden>
-  <div class="box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="box" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="mTitle">
     <div class="mhead"><b id="mTitle"></b><button id="mClose" aria-label="Close">&times;</button></div>
     <div id="mBody"></div>
   </div>
@@ -138,11 +160,20 @@ button.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
   </aside>
 
   <main class="main">
+    <div class="findbar" id="findbar" hidden>
+      <input id="findText" type="search" placeholder="Find" spellcheck="false" aria-label="Find text">
+      <label class="chk"><input type="checkbox" id="findCase"> match case</label>
+      <span id="findCount" class="fcount"></span>
+      <button id="findPrev" title="Find previous (Shift+F3)">&uarr; Prev</button>
+      <button id="findNext" title="Find next (F3)">&darr; Next</button>
+      <button id="findClose" aria-label="Close find">&times;</button>
+    </div>
     <div class="scroller" id="scroller">
       <div class="gutter" id="gutter"></div>
       <div class="code" id="code">
         <pre id="hl" aria-hidden="true"></pre>
         <textarea id="src" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="iRule source"></textarea>
+        <div id="ac" class="ac" hidden></div>
       </div>
     </div>
   </main>
@@ -813,7 +844,8 @@ async function openFile(file) {
 }
 
 /* ---------- modal dialogs: Save as and About ---------- */
-function openModal(title, bodyHTML) {
+function openModal(title, bodyHTML, wide) {
+  $('modalBox').classList.toggle('wide', !!wide);
   $('mTitle').textContent = title;
   $('mBody').innerHTML = bodyHTML;
   $('modal').hidden = false;
@@ -931,6 +963,7 @@ function toggleComment() {
 }
 
 ed.addEventListener('keydown', e => {
+  if (acKey(e)) return; // autocomplete popup takes Up/Down/Enter/Tab/Escape first
   const mod = e.ctrlKey || e.metaKey;
   if (e.key === 'Tab') {
     e.preventDefault();
@@ -1000,6 +1033,324 @@ window.addEventListener('drop', e => {
   if (f) openFile(f);
 });
 window.addEventListener('beforeunload', e => { if (isModified()) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ===================== AUTOCOMPLETE: event declarations ===================== */
+const AC = { items: [], sel: 0, start: 0, end: 0, indent: '', open: false };
+let CHAR_W = 7.8; // measured below; used to place the popup under the caret
+
+function measureChar() {
+  const ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = '13px Consolas, "Cascadia Mono", "Courier New", monospace';
+  CHAR_W = ctx.measureText('0123456789').width / 10;
+}
+
+function hideAc() {
+  AC.open = false;
+  $('ac').hidden = true;
+}
+
+// Show event names while the user types "when <prefix>" at the start of a line
+function updateAutocomplete() {
+  const pos = ed.selectionStart;
+  if (ed.selectionEnd !== pos) return hideAc();
+  const before = ed.value.slice(0, pos);
+  const lineStart = before.lastIndexOf('\n') + 1;
+  const m = /^(\s*)when\s+([A-Za-z_0-9]+)$/.exec(before.slice(lineStart));
+  if (!m) return hideAc();
+  const prefix = m[2].toUpperCase();
+  const items = REF_EVENTS
+    .filter(ev => ev.includes(prefix))
+    .sort((a, b) => (b.startsWith(prefix) - a.startsWith(prefix)) || a.localeCompare(b))
+    .slice(0, 40);
+  if (!items.length) return hideAc();
+
+  AC.items = items; AC.sel = 0; AC.indent = m[1];
+  AC.start = pos - m[2].length; AC.end = pos;
+  const line = before.split('\n').length;            // 1-based
+  const col = AC.start - lineStart;
+  const box = $('ac');
+  box.innerHTML = items.map((ev, i) =>
+    '<div data-i="' + i + '" class="' + (i === 0 ? 'sel' : '') + '">' + esc(ev) + '</div>').join('');
+  box.style.left = (14 + col * CHAR_W) + 'px';
+  box.style.top = (8 + line * LH) + 'px';
+  box.hidden = false;
+  box.scrollTop = 0;
+  AC.open = true;
+}
+
+function acSelect(i) {
+  const n = AC.items.length;
+  AC.sel = (i + n) % n;
+  [...$('ac').children].forEach((el, k) => el.classList.toggle('sel', k === AC.sel));
+  const el = $('ac').children[AC.sel];
+  if (el) el.scrollIntoView({ block: 'nearest' });
+}
+
+// Replace the typed prefix with the full event block and place the caret inside it
+function acAccept(i) {
+  const ev = AC.items[i];
+  if (!ev) return hideAc();
+  const ind = AC.indent;
+  const text = ev + ' {\n' + ind + '    \n' + ind + '}';
+  const caret = AC.start + ev.length + ind.length + 7; // after " {\n" + indent + 4 spaces
+  ed.focus();
+  ed.setRangeText(text, AC.start, AC.end, 'end');
+  ed.setSelectionRange(caret, caret);
+  hideAc();
+  ed.dispatchEvent(new Event('input'));
+}
+
+// Keys while the popup is open. Returns true when the key was used.
+function acKey(e) {
+  if (!AC.open) return false;
+  if (e.key === 'ArrowDown') { acSelect(AC.sel + 1); e.preventDefault(); return true; }
+  if (e.key === 'ArrowUp') { acSelect(AC.sel - 1); e.preventDefault(); return true; }
+  if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); acAccept(AC.sel); return true; }
+  if (e.key === 'Escape') { e.preventDefault(); hideAc(); return true; }
+  return false;
+}
+
+/* ===================== DATA GROUP EDITOR ===================== */
+// Data groups are stored in the browser (localStorage) as { name: { type, records: [{key, value}] } }
+const DG_KEY = 'irule-editor:datagroups';
+const DG_TYPES = { string: 'string', integer: 'integer', ip: 'ip' };
+let DG = loadDG();
+let dgCurrent = null;
+
+function loadDG() {
+  try {
+    const o = JSON.parse(localStorage.getItem(DG_KEY) || '{}');
+    return o && typeof o === 'object' ? o : {};
+  } catch (_) { return {}; }
+}
+
+function saveDG() {
+  try { localStorage.setItem(DG_KEY, JSON.stringify(DG)); } catch (_) {}
+}
+
+// Format a name or key for tmsh: quote it when it has special characters
+function tmshWord(s) {
+  return /^[A-Za-z0-9_.:\/-]+$/.test(s) ? s : '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+}
+
+// The tmsh object for a data group (ltm data-group internal)
+function dgToTmsh(name, dg) {
+  const out = ['ltm data-group internal ' + tmshWord(name) + ' {', '    type ' + dg.type, '    records {'];
+  for (const r of dg.records) {
+    out.push('        ' + tmshWord(r.key) + ' {');
+    if (r.value !== '') out.push('            data ' + tmshWord(r.value));
+    out.push('        }');
+  }
+  out.push('    }', '}');
+  return out.join('\n');
+}
+
+// Lines: "key" or "key := value"; "#" starts a comment
+function parseRecords(text) {
+  const recs = [], errs = [], seen = new Set();
+  text.split('\n').forEach((raw, i) => {
+    const t = raw.trim();
+    if (!t || t[0] === '#') return;
+    const m = /^(.*?)\s*:=\s*(.*)$/.exec(t);
+    const key = (m ? m[1] : t).trim();
+    const value = m ? m[2].trim() : '';
+    if (!key) { errs.push('line ' + (i + 1) + ': missing key'); return; }
+    if (seen.has(key)) errs.push('line ' + (i + 1) + ': duplicate key "' + key + '"');
+    seen.add(key);
+    recs.push({ key, value });
+  });
+  return { recs, errs };
+}
+
+function checkRecordsForType(type, recs) {
+  const errs = [];
+  recs.forEach(r => {
+    if (type === 'integer' && !/^-?\d+$/.test(r.key)) errs.push('key "' + r.key + '" is not an integer');
+    if (type === 'ip' && !/^[0-9A-Fa-f:.]+(\/\d{1,3})?$/.test(r.key)) errs.push('key "' + r.key + '" is not an IP address');
+  });
+  return errs;
+}
+
+function renderDGList() {
+  const names = Object.keys(DG).sort();
+  $('dgList').innerHTML = names.length
+    ? names.map(n => '<div class="item' + (n === dgCurrent ? ' active' : '') + '" data-dg="' + esc(n) + '">' +
+        '<div class="n">' + esc(n) + '</div><div class="d">' + esc(DG[n].type) + ' · ' + DG[n].records.length + ' record(s)</div></div>').join('')
+    : '<div class="item d">No data groups yet. Click New.</div>';
+}
+
+function dgShow(name) {
+  dgCurrent = name;
+  const dg = DG[name];
+  $('dgName').value = name || '';
+  $('dgType').value = dg ? dg.type : 'string';
+  $('dgRecords').value = dg ? dg.records.map(r => r.value ? r.key + ' := ' + r.value : r.key).join('\n') : '';
+  $('dgErr').textContent = '';
+  $('dgOut').hidden = true;
+  renderDGList();
+}
+
+function dgSetError(msg) { $('dgErr').textContent = msg; }
+
+function dgSave() {
+  const name = $('dgName').value.trim();
+  if (!/^[A-Za-z0-9_.\-]+$/.test(name)) return dgSetError('Name: use letters, digits, _ . or - only.');
+  if (name !== dgCurrent && DG[name]) return dgSetError('A data group named "' + name + '" already exists.');
+  const type = $('dgType').value;
+  const { recs, errs } = parseRecords($('dgRecords').value);
+  const all = errs.concat(checkRecordsForType(type, recs));
+  if (all.length) return dgSetError(all.join('; '));
+  if (dgCurrent && dgCurrent !== name) delete DG[dgCurrent];
+  DG[name] = { type, records: recs };
+  dgCurrent = name;
+  saveDG();
+  renderDGList();
+  dgSetError('Saved.');
+}
+
+function dgNew() {
+  let n = 1;
+  while (DG['group_' + n]) n++;
+  const name = 'group_' + n;
+  DG[name] = { type: 'string', records: [] };
+  saveDG();
+  dgShow(name);
+}
+
+function dgDelete() {
+  if (!dgCurrent) return;
+  if (!confirm('Delete data group "' + dgCurrent + '"?')) return;
+  delete DG[dgCurrent];
+  saveDG();
+  dgShow(Object.keys(DG).sort()[0] || null);
+}
+
+function openDataGroups() {
+  openModal('Data group editor',
+    '<div class="dg">' +
+      '<div class="dg-side"><div id="dgList" class="dg-list"></div>' +
+        '<div class="mrow"><button id="dgNew">New</button><button id="dgDel">Delete</button></div></div>' +
+      '<div class="dg-main">' +
+        '<label class="lbl">Name<input id="dgName" type="text" spellcheck="false"></label>' +
+        '<label class="lbl">Type<select id="dgType"><option value="string">string</option>' +
+          '<option value="integer">integer</option><option value="ip">ip</option></select></label>' +
+        '<label class="lbl">Records (one per line: <code>key</code> or <code>key := value</code>)</label>' +
+        '<textarea id="dgRecords" spellcheck="false"></textarea>' +
+        '<div class="hint" id="dgErr"></div>' +
+        '<div class="mrow wrap"><button id="dgSave" class="on">Save</button>' +
+          '<button id="dgMatch">Insert class match</button><button id="dgLookup">Insert class lookup</button>' +
+          '<button id="dgExport">Show tmsh</button></div>' +
+        '<pre id="dgOut" class="dg-out" hidden></pre>' +
+      '</div></div>', true);
+  $('dgList').addEventListener('click', e => {
+    const it = e.target.closest('[data-dg]');
+    if (it) dgShow(it.dataset.dg);
+  });
+  $('dgNew').addEventListener('click', dgNew);
+  $('dgDel').addEventListener('click', dgDelete);
+  $('dgSave').addEventListener('click', dgSave);
+  $('dgExport').addEventListener('click', () => {
+    if (!dgCurrent || !DG[dgCurrent]) return dgSetError('Save the data group first.');
+    const out = $('dgOut');
+    out.textContent = dgToTmsh(dgCurrent, DG[dgCurrent]);
+    out.hidden = false;
+  });
+  const insertAt = (tmpl) => {
+    if (!dgCurrent || !DG[dgCurrent]) return dgSetError('Save the data group first.');
+    closeModal();
+    insertText(tmpl.replace('{NAME}', dgCurrent));
+  };
+  $('dgMatch').addEventListener('click', () => insertAt('class match [HTTP::host] equals {NAME}'));
+  $('dgLookup').addEventListener('click', () => insertAt('class lookup [HTTP::host] {NAME}'));
+  dgShow(dgCurrent && DG[dgCurrent] ? dgCurrent : (Object.keys(DG).sort()[0] || null));
+}
+
+/* ---------- wiring for the new features ---------- */
+measureChar();
+ed.addEventListener('input', updateAutocomplete);
+ed.addEventListener('click', hideAc);
+$('ac').addEventListener('mousedown', e => {
+  const el = e.target.closest('[data-i]');
+  if (el) { e.preventDefault(); acAccept(+el.dataset.i); }
+});
+$('btnDG').addEventListener('click', openDataGroups);
+
+/* ===================== FIND / FIND NEXT / FIND PREVIOUS ===================== */
+// Matches are recomputed from the current text, so they stay correct after edits
+function findMatches() {
+  const q = $('findText').value;
+  if (!q) return [];
+  const esc2 = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(esc2, $('findCase').checked ? 'g' : 'gi');
+  return [...ed.value.matchAll(re)].map(m => ({ at: m.index, len: m[0].length }));
+}
+
+function findUpdateCount() {
+  const list = findMatches();
+  const total = list.length;
+  let cur = 0;
+  if (total) {
+    const sel = ed.selectionStart;
+    const k = list.findIndex(m => m.at === sel);
+    cur = k >= 0 ? k + 1 : 0;
+  }
+  $('findCount').textContent = !$('findText').value ? '' : total ? (cur ? cur + ' of ' : '') + total : 'No results';
+  return list;
+}
+
+// Scroll so that the given offset is visible (works in Editor and Viewer mode)
+function findReveal(at) {
+  const line = ed.value.slice(0, at).split('\n').length;
+  scroller.scrollTop = Math.max(0, (line - 1) * LH + 8 - scroller.clientHeight / 3);
+}
+
+function findGo(dir) {
+  const list = findMatches();
+  if (!list.length) { findUpdateCount(); return; }
+  let target;
+  if (dir > 0) {
+    target = list.find(m => m.at >= ed.selectionEnd) || list[0];
+  } else {
+    const before = list.filter(m => m.at < ed.selectionStart);
+    target = before.length ? before[before.length - 1] : list[list.length - 1];
+  }
+  if (S.mode === 'edit') { ed.focus(); ed.setSelectionRange(target.at, target.at + target.len); }
+  findReveal(target.at);
+  updateCursor();
+  findUpdateCount();
+}
+
+function openFind() {
+  $('findbar').hidden = false;
+  const sel = ed.value.slice(ed.selectionStart, ed.selectionEnd);
+  if (sel && !sel.includes('\n')) $('findText').value = sel;
+  const input = $('findText');
+  input.focus();
+  input.select();
+  findUpdateCount();
+}
+
+function closeFind() {
+  $('findbar').hidden = true;
+  ed.focus();
+}
+
+$('btnFind').addEventListener('click', openFind);
+$('findText').addEventListener('input', () => { findUpdateCount(); });
+$('findCase').addEventListener('change', findUpdateCount);
+$('findNext').addEventListener('click', () => findGo(1));
+$('findPrev').addEventListener('click', () => findGo(-1));
+$('findClose').addEventListener('click', closeFind);
+$('findText').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); findGo(e.shiftKey ? -1 : 1); }
+  if (e.key === 'Escape') { e.preventDefault(); closeFind(); }
+});
+document.addEventListener('keydown', e => {
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 'f') { e.preventDefault(); openFind(); return; }
+  if (e.key === 'F3') { e.preventDefault(); if ($('findbar').hidden) openFind(); else findGo(e.shiftKey ? -1 : 1); return; }
+  if (e.key === 'Escape' && $('modal').hidden && !$('findbar').hidden) closeFind();
+});
 
 /* ---------- start ---------- */
 (function init() {

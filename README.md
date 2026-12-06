@@ -15,6 +15,13 @@ static syntax checker, and 39 example iRules.
 - **Editor:** syntax highlighting, line numbers, auto-indent, Tab/Shift+Tab
   indenting, Ctrl+/ to toggle comments, Ctrl+S to save as `.tcl`.
 - **Viewer:** a read-only, highlighted view of the same source.
+- **Find:** Ctrl+F opens a find bar with optional match case. F3 and Shift+F3
+  (or Enter and Shift+Enter in the bar) go to the next and previous match.
+- **Autocomplete:** after `when`, type the first letters of an event name and
+  press Enter or Tab to insert the full event block.
+- **Data group editor:** create, edit and delete data groups (string, integer or
+  ip type) and show each one as a `tmsh` object. Insert `class match` or
+  `class lookup` statements. Data groups are saved in the browser.
 - **Outline:** lists the `when` event blocks and `proc` definitions; click to jump.
 - **Reference:** the F5 iRules reference topics: all 152 events and the global
   commands (click to insert), plus the list of namespaces.
