@@ -6,7 +6,7 @@
 <title>F5 iRule Editor NG</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjRkNWUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYjgwMDFmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCNnKSIvPgogIDxwYXRoIGQ9Ik0yNCAxNGMtNSAwLTcgMi42LTcgN3Y4YzAgMy0xLjYgNS00LjUgNiAyLjkgMSA0LjUgMyA0LjUgNnY4YzAgNC40IDIgNyA3IDciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik00MCAxNGM1IDAgNyAyLjYgNyA3djhjMCAzIDEuNiA1IDQuNSA2LTIuOSAxLTQuNSAzLTQuNSA2djhjMCA0LjQtMiA3LTcgNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iNC41IiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo=">
 <style>
-:root{--side:270px;--diag:330px;--bg:#0e1116;--panel:#151a22;--panel2:#1c222c;--line:#2a313c;--text:#d8dee9;--muted:#8b95a5;--accent:#e4002b;
+:root{--rail:52px;--side:270px;--diag:330px;--bg:#0e1116;--panel:#151a22;--panel2:#1c222c;--line:#2a313c;--text:#d8dee9;--muted:#8b95a5;--accent:#e4002b;
 --err:#ff6b6b;--warn:#f5b94a;--info:#7cb8ff;--ok:#7ddc9a;--gut:#11151c;
 --c-com:#6a9955;--c-str:#ce9178;--c-var:#9cdcfe;--c-kw:#c586c0;--c-ev:#ffd866;--c-ns:#4ec9b0;--c-num:#b5cea8;
 --c-b0:#ffd700;--c-b1:#da70d6;--c-b2:#4fc1ff;--c-p:#8b95a5;--mono:Consolas,"Cascadia Mono","Courier New",monospace}
@@ -15,7 +15,7 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);font:13px/1.4 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:auto auto 1fr auto;height:100vh;overflow:hidden}
 header.top{display:flex;align-items:center;gap:10px;padding:7px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .brand{font-size:15px;white-space:nowrap}.brand b{color:#4aa3ff}
-#doctabs{display:flex;gap:2px;align-items:flex-end;background:var(--gut);padding:4px 8px 0 calc(var(--side) + 8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;min-height:30px}
+#doctabs{display:flex;gap:2px;align-items:flex-end;background:var(--gut);padding:4px 8px 0 calc(var(--rail) + var(--side) + 8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;min-height:30px}
 .dtab{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid var(--line);border-bottom:none;border-radius:6px 6px 0 0;background:var(--panel);color:var(--muted);cursor:pointer;font-size:12px;max-width:220px}
 .dtab.on{background:var(--panel2);color:var(--text);border-color:var(--accent)}
 .dtab-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -33,7 +33,7 @@ button{display:inline-flex;align-items:center;gap:0}
 .tabs button .ic{margin-right:4px;width:13px;height:13px}
 .sep{width:1px;height:20px;background:var(--line)}
 .chk{color:var(--muted);display:flex;gap:4px;align-items:center}
-.layout{display:grid;grid-template-columns:var(--side) 1fr var(--diag);min-height:0}
+.layout{display:grid;grid-template-columns:var(--rail) var(--side) 1fr var(--diag);min-height:0}
 .side,.diag{background:var(--panel);display:flex;flex-direction:column;min-height:0}
 .side{border-right:1px solid var(--line)}
 .diag{border-left:1px solid var(--line)}
@@ -94,6 +94,18 @@ button{display:inline-flex;align-items:center;gap:0}
 .status{display:flex;gap:14px;align-items:center;padding:5px 12px;background:var(--panel);border-top:1px solid var(--line);color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden}
 .status .grow{flex:1}
 .app-logo{width:16px;height:16px;flex:none}
+.rail{background:var(--gut);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 0;overflow-y:auto;min-height:0}
+.rail .rg{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:6px 0;border-bottom:1px solid var(--line)}
+.rail .rg:last-child{border-bottom:none}
+.rail button{width:36px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;font-size:0;border-radius:6px;background:transparent;border:1px solid transparent;color:var(--muted)}
+.rail button:hover{border-color:var(--accent);color:var(--text)}
+.rail button .ic{margin:0;width:18px;height:18px}
+.rail button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rail .btxt{display:none}
+.rail .seg{flex-direction:column;gap:3px}
+.rail .seg button{border-radius:6px}
+.rail .seg button:first-child,.rail .seg button:last-child{border-radius:6px}
+.rail .views button{color:var(--muted)}
 .brand-logo{width:20px;height:20px;vertical-align:-5px;margin-right:6px}
 #sum.bad{color:var(--err)}#sum.good{color:var(--ok)}
 #hint{overflow:hidden;text-overflow:ellipsis}
@@ -137,7 +149,7 @@ button{display:inline-flex;align-items:center;gap:0}
 
 @media (max-width:1000px){#doctabs{padding-left:8px}}
 @media (max-width:1300px){:root{--side:230px;--diag:260px}}
-@media (max-width:1100px){:root{--diag:0px}.diag{display:none}.lbl{display:none}}
+@media (max-width:1100px){:root{--diag:0px}.diag{display:none}}
 @media (max-width:1000px){:root{--side:200px}}
 </style>
 </head>
@@ -145,22 +157,6 @@ button{display:inline-flex;align-items:center;gap:0}
 <header class="top">
   <div class="brand"><img class="brand-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjRkNWUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYjgwMDFmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCNnKSIvPgogIDxwYXRoIGQ9Ik0yNCAxNGMtNSAwLTcgMi42LTcgN3Y4YzAgMy0xLjYgNS00LjUgNiAyLjkgMSA0LjUgMyA0LjUgNnY4YzAgNC40IDIgNyA3IDciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik00MCAxNGM1IDAgNyAyLjYgNyA3djhjMCAzIDEuNiA1IDQuNSA2LTIuOSAxLTQuNSAzLTQuNSA2djhjMCA0LjQtMiA3LTcgNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iNC41IiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo=" alt="" width="20" height="20"><b>F5 iRule Editor NG</b> <span class="fname" id="fname"></span></div>
   <div class="actions">
-    <button id="btnNew" title="New tab with a blank iRule"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg><span class="lbl">New</span></button>
-    <button id="btnOpen" title="Open a .tcl file (or drop it on the window)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">Open</span></button>
-    <button id="btnSave" title="Save as .tcl (Ctrl+S)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3"/><path d="M7 21v-7h10v7"/></svg><span class="lbl">Save</span></button>
-    <button id="btnCopy" title="Copy the source to the clipboard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="lbl">Copy</span></button>
-    <button id="btnFind" title="Find text (Ctrl+F)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><span class="lbl">Find</span></button>
-    <button id="btnDG" title="Create and edit BIG-IP data groups"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span class="lbl">Data groups</span></button>
-    <button id="btnAI" title="AI assistant: ask a local LLM (for example LM Studio) for iRule help"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span class="lbl">AI assistant</span></button>
-    <button id="btnAbout" title="About this app"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="lbl">About</span></button>
-    <span class="sep"></span>
-    <div class="seg">
-      <button id="modeEdit" class="on" title="Edit the source"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg><span class="lbl">Editor</span></button>
-      <button id="modeView" title="Read-only, highlighted view"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl">Viewer</span></button>
-    </div>
-    <button id="btnCheck" title="Run the syntax check now"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span class="lbl">Check now</span></button>
-    <button id="btnMeta" title="Enter the rule metadata (creator, date, version, change ID, description) as comments"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Metadata</button>
-    <button id="btnSum" title="Add or verify a SHA-256 checksum of this rule (first line)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M9 12l2 2 4-4"/></svg><span class="lbl">Checksum</span></button>
     <label class="chk"><input type="checkbox" id="autoCheck" checked> auto-check</label>
     <input type="file" id="fileInput" accept=".tcl,.irul,.txt,text/plain" hidden>
   </div>
@@ -175,13 +171,14 @@ button{display:inline-flex;align-items:center;gap:0}
 </div>
 
 <div class="layout">
+<nav class="rail" aria-label="Tools">
+  <div class="rg"><button id="btnNew" title="New tab with a blank iRule"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg><span class="btxt">New</span></button><button id="btnOpen" title="Open a .tcl file (or drop it on the window)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="btxt">Open</span></button><button id="btnSave" title="Save as .tcl (Ctrl+S)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3"/><path d="M7 21v-7h10v7"/></svg><span class="btxt">Save</span></button><button id="btnCopy" title="Copy the source to the clipboard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="btxt">Copy</span></button></div>
+  <div class="rg"><button id="btnFind" title="Find text (Ctrl+F)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><span class="btxt">Find</span></button><button id="btnDG" title="Create and edit BIG-IP data groups"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span class="btxt">Data groups</span></button><button id="btnAI" title="AI assistant: ask a local LLM (for example LM Studio) for iRule help"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span class="btxt">AI assistant</span></button><button id="btnMeta" title="Enter the rule metadata (creator, date, version, change ID, description) as comments"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Metadata</button><button id="btnSum" title="Add or verify a SHA-256 checksum of this rule (first line)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M9 12l2 2 4-4"/></svg><span class="btxt">Checksum</span></button><button id="btnAbout" title="About this app"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="btxt">About</span></button></div>
+  <div class="rg"><div class="seg"><button id="modeEdit" class="on" title="Edit the source"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg><span class="btxt">Editor</span></button><button id="modeView" title="Read-only, highlighted view"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="btxt">Viewer</span></button></div><button id="btnCheck" title="Run the syntax check now"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span class="btxt">Check now</span></button></div>
+  <div class="rg views"><button id="tabEx" title="Examples" class="on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Examples</button><button id="tabOl" title="Outline"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v4H4zM14 14h6v4h-6zM7 10v4h7"/></svg>Outline</button><button id="tabRef" title="Reference"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></svg>Reference</button></div>
+</nav>
   <aside class="side">
-    <div class="tabs">
-      <button id="tabEx" class="on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Examples</button>
-      <button id="tabOl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v4H4zM14 14h6v4h-6zM7 10v4h7"/></svg>Outline</button>
-      <button id="tabRef"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></svg>Reference</button>
-    </div>
-    <input id="search" type="search" placeholder="Filter examples (name, event, text)">
+        <input id="search" type="search" placeholder="Filter examples (name, event, text)">
     <div id="list" class="list"></div>
   </aside>
 
@@ -1878,7 +1875,7 @@ const AI_INLINE = { run: null, text: '', timer: null, accepting: false };
 (function aiSugCss() {
   const st = document.createElement('style');
   st.textContent = [
-    '#aiSug{position:fixed;left:276px;right:336px;bottom:38px;z-index:20;background:var(--panel2);border:1px solid var(--accent);border-radius:6px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.45);font-size:12px}',
+    '#aiSug{position:fixed;left:calc(var(--rail) + var(--side) + 6px);right:calc(var(--diag) + 6px);bottom:38px;z-index:20;background:var(--panel2);border:1px solid var(--accent);border-radius:6px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.45);font-size:12px}',
     '#aiSug[hidden]{display:none}',
     '#aiSug pre{margin:0 0 6px;padding:6px 8px;background:var(--bg);border:1px solid var(--line);border-radius:4px;font:12px/18px var(--mono);white-space:pre;overflow:auto;max-height:180px;color:var(--text)}',
     '#aiSug .aisug-tools{display:flex;gap:6px;align-items:center;color:var(--muted)}',

@@ -116,6 +116,3 @@ Inc.
 ## License
 
 F5 BIG-IP iRule Editor & Viewer is freeware: it may be used free of charge.
-
-The original collection of example iRules, from before this app, is preserved in
-the git history of this repository (commit `2477ad0`).
