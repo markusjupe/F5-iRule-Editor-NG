@@ -47,6 +47,28 @@ static syntax checker, and 39 example iRules.
   the window.
 - **Draft autosave:** your last text is kept in the browser's local storage, so
   it survives a reload.
+- **AI assistant:** asks a local model for help with iRules: write a rule from a
+  request, explain, review, or fix the checker's problems. It talks to any
+  OpenAI-compatible server, for example LM Studio's local server (default
+  `http://localhost:1234/v1`). An API key is sent as a Bearer token when given.
+  Code answers can be inserted at the cursor or replace the editor text.
+
+## AI assistant and CORS
+
+The browser calls the AI server directly, so the server must allow cross-origin
+requests (CORS). Either:
+
+- enable CORS in the LM Studio server settings, or
+- run the bundled proxy, which adds the CORS headers and forwards to the server:
+
+  ```
+  node tools/cors-proxy.js 8787 http://192.168.178.43:1234
+  ```
+
+  Then set the assistant's endpoint to `http://localhost:8787/v1`. The proxy
+  listens on 127.0.0.1 only and needs Node.js 18 or newer.
+
+Answers from the model are not checked by the app. Test every rule on a lab BIG-IP.
 
 ## What the checker reports
 

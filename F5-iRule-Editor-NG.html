@@ -134,6 +134,7 @@ button{display:inline-flex;align-items:center;gap:0}
     <button id="btnCopy" title="Copy the source to the clipboard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy</button>
     <button id="btnFind" title="Find text (Ctrl+F)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Find</button>
     <button id="btnDG" title="Create and edit BIG-IP data groups"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Data groups</button>
+    <button id="btnAI" title="AI assistant: ask a local LLM (for example LM Studio) for iRule help"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI assistant</button>
     <button id="btnAbout" title="About this app"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About</button>
     <span class="sep"></span>
     <div class="seg">
@@ -1366,6 +1367,353 @@ document.addEventListener('keydown', e => {
   setTab('ex');
   setMode('edit');
 })();
+
+/* ===================== AI assistant ===================== */
+// Talks to an OpenAI-compatible chat API, for example the local server of LM Studio
+// (default http://localhost:1234/v1). The browser calls the server directly, so the
+// server must allow CORS. An API key is sent as a Bearer token when one is entered.
+const AI_CFG_KEY = 'irule-editor:ai';
+const AI_KEY_KEY = 'irule-editor:ai-key';
+const AI_SYSTEM = [
+  'You are an expert in F5 BIG-IP LTM iRules (Tcl).',
+  'Write iRules that fit BIG-IP TMOS: the right event (when EVENT { ... }), existing HTTP::, TCP::, IP:: and other commands, and no deprecated events or commands.',
+  'When you give code, put the complete iRule in one fenced code block tagged tcl.',
+  'Keep explanations short. Say when a rule must be tested on a BIG-IP, because nothing here compiles it.',
+  'Do not invent commands or options. If you are not sure, say so.'
+].join('\n');
+
+const AI = {
+  cfg: { endpoint: 'http://localhost:1234/v1', model: '', useSrc: true, remember: false },
+  key: '',
+  turns: [],   // { role: 'user' | 'assistant' | 'pending' | 'err', label, content, text }
+  run: null    // AbortController of the running request
+};
+
+(function aiLoad() {
+  try { Object.assign(AI.cfg, JSON.parse(localStorage.getItem(AI_CFG_KEY) || '{}')); } catch (_) {}
+  try { if (AI.cfg.remember) AI.key = localStorage.getItem(AI_KEY_KEY) || ''; } catch (_) {}
+})();
+
+function aiSaveCfg() { try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(AI.cfg)); } catch (_) {} }
+
+// Static markup only: no user data goes into this string
+const AI_UI_HTML =
+  '<div class="ai">' +
+  '<div class="ai-row"><label for="aiEndpoint">Endpoint</label><input id="aiEndpoint" spellcheck="false" placeholder="http://localhost:1234/v1"></div>' +
+  '<div class="ai-row"><label for="aiKey">API key</label><input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="optional, sent as Bearer token"></div>' +
+  '<div class="ai-row"><label for="aiModel">Model</label><div class="ai-model"><select id="aiModel"></select><button id="aiLoad">Load models</button></div></div>' +
+  '<div class="ai-opts">' +
+  '<label><input type="checkbox" id="aiSrc"> send the current editor source</label>' +
+  '<label><input type="checkbox" id="aiRemember"> remember the API key in this browser (stored unencrypted)</label>' +
+  '</div>' +
+  '<div class="ai-status" id="aiStatus"></div>' +
+  '<div class="ai-quick">' +
+  '<button data-kind="write">Write rule from request</button>' +
+  '<button data-kind="explain">Explain</button>' +
+  '<button data-kind="review">Review</button>' +
+  '<button data-kind="fix">Fix checker problems</button>' +
+  '</div>' +
+  '<div class="ai-log" id="aiLog"></div>' +
+  '<textarea id="aiInput" spellcheck="false" placeholder="Describe the iRule you need, or ask a question. Enter sends, Shift+Enter adds a line."></textarea>' +
+  '<div class="mrow"><button id="aiStop" disabled>Stop</button><button id="aiSend" class="on">Send</button></div>' +
+  '</div>';
+
+(function aiCss() {
+  const css = [
+    '.ai{display:flex;flex-direction:column;gap:8px;font-size:13px}',
+    '.ai-row{display:grid;grid-template-columns:86px 1fr;gap:6px 8px;align-items:center}',
+    '.ai-row label{color:var(--muted)}',
+    '.ai input,.ai select{width:100%;padding:6px 8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;font:inherit}',
+    '.ai input[type=checkbox]{width:auto;padding:0;margin:0}',
+    '.ai-model{display:flex;gap:6px}.ai-model select{flex:1}',
+    '.ai-opts{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);align-items:center}',
+    '.ai-opts label{display:flex;gap:5px;align-items:center}',
+    '.ai-status{color:var(--muted);min-height:16px;font-size:12px}',
+    '.ai-status.err{color:var(--err)}',
+    '.ai-quick{display:flex;gap:6px;flex-wrap:wrap}',
+    '.ai-log{height:300px;overflow:auto;border:1px solid var(--line);border-radius:5px;background:var(--bg);padding:8px;display:flex;flex-direction:column;gap:8px}',
+    '.ai-msg{padding:8px 10px;border-radius:6px;background:var(--panel2);white-space:pre-wrap;word-wrap:break-word;line-height:1.45}',
+    '.ai-msg.user{background:transparent;border:1px solid var(--line);color:var(--muted)}',
+    '.ai-msg.err{color:var(--err)}',
+    '.ai-code{margin:0;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:5px;font:12px/18px var(--mono);overflow:auto;white-space:pre}',
+    '.ai-tools{display:flex;gap:6px;margin-top:6px}',
+    '.ai textarea{width:100%;min-height:60px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;font:13px/20px var(--mono);padding:6px 8px;resize:vertical}'
+  ].join('\n');
+  const st = document.createElement('style');
+  st.textContent = css;
+  document.head.appendChild(st);
+})();
+
+function aiBase() { return AI.cfg.endpoint.trim().replace(/\/+$/, ''); }
+
+function aiHeaders(json) {
+  const h = {};
+  if (json) h['Content-Type'] = 'application/json';
+  if (AI.key) h['Authorization'] = 'Bearer ' + AI.key;
+  return h;
+}
+
+function aiHttpMsg(status) {
+  if (status === 401 || status === 403) return 'The server rejected the API key (HTTP ' + status + '). Check the key.';
+  if (status === 404) return 'Endpoint not found (HTTP 404). The endpoint usually ends in /v1.';
+  return 'The server answered with HTTP ' + status + '.';
+}
+
+function aiErr(e, url) {
+  if (e && e.name === 'AbortError') return 'Stopped.';
+  if (e instanceof TypeError) {
+    return 'Could not reach ' + url + '. Is the server running? The server must allow CORS: enable CORS in the LM Studio server settings, or run tools/cors-proxy.js and use its address (http://localhost:8787/v1) as the endpoint.';
+  }
+  return (e && e.message) || String(e);
+}
+
+function aiStatus(msg, isErr) {
+  const s = $('aiStatus');
+  if (!s) return;
+  s.textContent = msg;
+  s.classList.toggle('err', !!isErr);
+}
+
+function aiBusy(on) {
+  const m = $('mBody');
+  if (!$('aiSend')) return;
+  $('aiSend').disabled = on;
+  $('aiStop').disabled = !on;
+  m.querySelectorAll('.ai-quick button').forEach(b => { b.disabled = on; });
+}
+
+/* ---------- model list ---------- */
+async function aiLoadModels() {
+  const url = aiBase() + '/models';
+  aiStatus('Connecting...');
+  try {
+    const r = await fetch(url, { headers: aiHeaders(false) });
+    if (!r.ok) throw new Error(aiHttpMsg(r.status));
+    const j = await r.json();
+    const ids = (Array.isArray(j.data) ? j.data : []).map(m => m && m.id).filter(Boolean);
+    const sel = $('aiModel');
+    sel.textContent = '';
+    if (!ids.length) { aiStatus('Connected, but the server lists no models. Load a model in LM Studio.', true); return; }
+    ids.forEach(id => sel.appendChild(new Option(id, id)));
+    if (AI.cfg.model && ids.includes(AI.cfg.model)) sel.value = AI.cfg.model;
+    AI.cfg.model = sel.value; aiSaveCfg();
+    aiStatus('Connected. ' + ids.length + ' model(s) available.');
+  } catch (e) {
+    aiStatus(aiErr(e, url), true);
+  }
+}
+
+/* ---------- chat ---------- */
+// The prompt for the model. The source is added only when asked for.
+function aiPrompt(task, detail, withSrc) {
+  let t = task;
+  if (detail) t += '\n\n' + detail;
+  if (withSrc) t += '\n\nCurrent iRule (' + S.name + '):\n```tcl\n' + ed.value + '\n```';
+  return t;
+}
+
+// Last few exchanges only; older source copies would fill a small local context window
+function aiMessages() {
+  const msgs = [{ role: 'system', content: AI_SYSTEM }];
+  const hist = AI.turns.filter(t => (t.role === 'user' && t.content) || t.role === 'assistant').slice(-6);
+  for (const t of hist) {
+    msgs.push(t.role === 'user' ? { role: 'user', content: t.content } : { role: 'assistant', content: t.text });
+  }
+  return msgs;
+}
+
+async function aiRun(content, label) {
+  if (AI.run) return;
+  const model = $('aiModel').value;
+  if (!model) { aiStatus('Load the models and choose one first.', true); return; }
+  const user = { role: 'user', label: label, content: content };
+  const pending = { role: 'pending' };
+  AI.turns.push(user, pending);
+  aiRenderLog();
+
+  const url = aiBase() + '/chat/completions';
+  const ctrl = new AbortController();
+  AI.run = ctrl;
+  aiBusy(true);
+  aiStatus('Waiting for the model...');
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: aiHeaders(true),
+      body: JSON.stringify({ model: model, messages: aiMessages(), temperature: 0.2, max_tokens: 4096, stream: false }),
+      signal: ctrl.signal
+    });
+    if (!r.ok) throw new Error(aiHttpMsg(r.status));
+    const j = await r.json();
+    const choice = j && j.choices && j.choices[0];
+    const raw = choice && choice.message && choice.message.content;
+    if (typeof raw !== 'string') throw new Error('The server answered without a message.');
+    // Reasoning models may put their thinking in <think> blocks; drop it from the answer
+    const text = raw.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+    if (!text) {
+      throw new Error(choice.finish_reason === 'length'
+        ? 'No answer text: the token limit ran out during reasoning. Raise the limit in LM Studio or use a model without reasoning.'
+        : 'The model returned an empty answer.');
+    }
+    Object.assign(pending, { role: 'assistant', text: text });
+    aiStatus('Done. Use Insert or Replace to put code into the editor.');
+  } catch (e) {
+    const msg = aiErr(e, url);
+    Object.assign(pending, { role: 'err', text: msg });
+    user.content = null; // a failed exchange is not sent again
+    aiStatus(msg, e.name !== 'AbortError');
+  } finally {
+    AI.run = null;
+    aiBusy(false);
+    aiRenderLog();
+  }
+}
+
+function aiEl(tag, cls, text) {
+  const d = document.createElement(tag);
+  if (cls) d.className = cls;
+  if (text !== undefined) d.textContent = text;
+  return d;
+}
+
+function aiBtn(label, fn) {
+  const b = document.createElement('button');
+  b.textContent = label;
+  b.addEventListener('click', fn);
+  return b;
+}
+
+// Split an answer into text and code blocks; the code gets Insert / Replace / Copy
+function aiRich(parent, text) {
+  const re = /```[^\n]*\n([\s\S]*?)```/g;
+  let last = 0, m;
+  const pushText = s => { if (s.trim()) parent.appendChild(aiEl('div', 'ai-msg', s.trim())); };
+  while ((m = re.exec(text))) {
+    pushText(text.slice(last, m.index));
+    const code = m[1].replace(/\n$/, '');
+    const box = aiEl('div', 'ai-msg');
+    const pre = aiEl('pre', 'ai-code', code);
+    const tools = aiEl('div', 'ai-tools');
+    tools.append(
+      aiBtn('Insert at cursor', () => aiInsert(code)),
+      aiBtn('Replace editor', () => aiReplace(code)),
+      aiBtn('Copy', () => {
+        if (!navigator.clipboard) { toast('Clipboard not available'); return; }
+        navigator.clipboard.writeText(code).then(() => toast('Copied'), () => toast('Copy failed'));
+      })
+    );
+    box.append(pre, tools);
+    parent.appendChild(box);
+    last = re.lastIndex;
+  }
+  pushText(text.slice(last));
+}
+
+function aiRenderLog() {
+  const log = $('aiLog');
+  if (!log) return;
+  log.textContent = '';
+  if (!AI.turns.length) {
+    log.appendChild(aiEl('div', 'ai-msg user', 'Ask for a new iRule, an explanation, a review or a fix. Answers come from your local model: test every rule on a lab BIG-IP before use.'));
+  }
+  for (const t of AI.turns) {
+    if (t.role === 'user') log.appendChild(aiEl('div', 'ai-msg user', t.label));
+    else if (t.role === 'pending') log.appendChild(aiEl('div', 'ai-msg user', 'Thinking...'));
+    else if (t.role === 'err') log.appendChild(aiEl('div', 'ai-msg err', t.text));
+    else {
+      const wrap = aiEl('div');
+      aiRich(wrap, t.text);
+      log.appendChild(wrap);
+    }
+  }
+  log.scrollTop = log.scrollHeight;
+}
+
+function aiInsert(code) {
+  const s = ed.selectionStart, e = ed.selectionEnd;
+  ed.setRangeText(code + '\n', s, e, 'end');
+  ed.dispatchEvent(new Event('input'));
+  closeModal();
+  toast('Inserted into the editor');
+}
+
+function aiReplace(code) {
+  if (!confirmDiscard()) return;
+  setDoc(code, S.name, false);
+  closeModal();
+  toast('Replaced the editor text (not saved)');
+}
+
+function aiQuick(kind) {
+  if (kind === 'write') {
+    const req = $('aiInput').value.trim();
+    if (!req) { aiStatus('Describe the rule you want in the box below first.', true); return; }
+    $('aiInput').value = '';
+    aiRun(aiPrompt('Write a complete iRule for this request. Choose the correct event, keep the code short and briefly explain what it does.', req, false), 'Write rule: ' + req);
+    return;
+  }
+  if (!$('aiSrc').checked || !ed.value.trim()) {
+    aiStatus('Turn on "send the current editor source" and put an iRule in the editor first.', true);
+    return;
+  }
+  if (kind === 'explain') {
+    aiRun(aiPrompt('Explain this iRule: what each event block does, in order, and any risk.', '', true), 'Explain the current iRule');
+  } else if (kind === 'review') {
+    aiRun(aiPrompt('Review this iRule for correctness, security and performance. List concrete findings with line numbers, then give a corrected version in one tcl block.', '', true), 'Review the current iRule');
+  } else if (kind === 'fix') {
+    const d = S.analysis.diags;
+    if (!d.length) { aiStatus('The static checker reports no problems. Use Review for a deeper check.'); return; }
+    const list = d.map(x => 'line ' + x.line + ': ' + x.sev + ' ' + x.code + ' - ' + x.msg).join('\n');
+    aiRun(aiPrompt('Fix the problems that the static checker reported (listed below). Return the complete corrected iRule in one tcl block and list what you changed.', 'Checker output:\n' + list, true), 'Fix the checker problems');
+  }
+}
+
+function aiSendFree() {
+  const text = $('aiInput').value.trim();
+  if (!text) return;
+  $('aiInput').value = '';
+  aiRun(aiPrompt('Answer the question below about F5 iRules.', text, $('aiSrc').checked), text);
+}
+
+function openAI() {
+  openModal('AI assistant', '', true);
+  $('mBody').innerHTML = AI_UI_HTML;
+  $('aiEndpoint').value = AI.cfg.endpoint;
+  $('aiKey').value = AI.key;
+  $('aiRemember').checked = !!AI.cfg.remember;
+  $('aiSrc').checked = !!AI.cfg.useSrc;
+  const sel = $('aiModel');
+  sel.appendChild(new Option(AI.cfg.model || '(click Load models)', AI.cfg.model || ''));
+
+  $('aiEndpoint').addEventListener('input', e => { AI.cfg.endpoint = e.target.value; aiSaveCfg(); });
+  $('aiKey').addEventListener('input', e => {
+    AI.key = e.target.value;
+    try { if (AI.cfg.remember) localStorage.setItem(AI_KEY_KEY, AI.key); } catch (_) {}
+  });
+  $('aiRemember').addEventListener('change', e => {
+    AI.cfg.remember = e.target.checked; aiSaveCfg();
+    try {
+      if (AI.cfg.remember) localStorage.setItem(AI_KEY_KEY, AI.key);
+      else localStorage.removeItem(AI_KEY_KEY);
+    } catch (_) {}
+  });
+  $('aiSrc').addEventListener('change', e => { AI.cfg.useSrc = e.target.checked; aiSaveCfg(); });
+  sel.addEventListener('change', () => { AI.cfg.model = sel.value; aiSaveCfg(); });
+  $('aiLoad').addEventListener('click', aiLoadModels);
+  $('aiSend').addEventListener('click', aiSendFree);
+  $('aiStop').addEventListener('click', () => { if (AI.run) AI.run.abort(); });
+  $('aiInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); aiSendFree(); }
+  });
+  $('mBody').querySelectorAll('.ai-quick button').forEach(b => b.addEventListener('click', () => aiQuick(b.dataset.kind)));
+
+  aiRenderLog();
+  aiBusy(!!AI.run);
+  if (!AI.turns.length) aiStatus('Start the local server (LM Studio: Developer tab, start server), then click Load models.');
+  $('aiInput').focus();
+}
+
+$('btnAI').addEventListener('click', openAI);
 
 </script>
 </body>
