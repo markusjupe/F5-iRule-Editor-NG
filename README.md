@@ -25,8 +25,9 @@
 `F5-iRule-Editor-NG.html` is a single, self-contained HTML page for writing, reading
 and checking F5 BIG-IP iRules (Tcl). It needs no server, no installation and no
 internet connection: open the file in a modern browser. It includes an editor
-with syntax highlighting, a read-only viewer, an outline of the event blocks, a
-static syntax checker, and 229 example iRules.
+with syntax highlighting, a read-only viewer, find, an outline of the event blocks,
+a static syntax checker, the F5 iRules reference, 229 example iRules, a data group
+editor and an AI assistant.
 
 ## Features
 
