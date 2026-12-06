@@ -20,6 +20,9 @@ button{background:var(--panel2);color:var(--text);border:1px solid var(--line);b
 button:hover{border-color:var(--accent)}
 button.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
 .seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:5px 0 0 5px}.seg button:last-child{border-radius:0 5px 5px 0}
+.ic{width:15px;height:15px;margin-right:6px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{display:inline-flex;align-items:center;gap:0}
+.tabs button .ic{margin-right:4px;width:13px;height:13px}
 .sep{width:1px;height:20px;background:var(--line)}
 .chk{color:var(--muted);display:flex;gap:4px;align-items:center}
 .layout{display:grid;grid-template-columns:270px 1fr 330px;min-height:0}
@@ -27,7 +30,7 @@ button.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
 .side{border-right:1px solid var(--line)}
 .diag{border-left:1px solid var(--line)}
 .tabs{display:flex;gap:4px;padding:8px 8px 0}
-.tabs button{flex:1;border-radius:5px 5px 0 0}
+.tabs button{flex:1;min-width:0;padding:6px 6px;white-space:nowrap;justify-content:center;border-radius:5px 5px 0 0}
 #search{margin:8px;padding:6px 8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;font:inherit}
 .list{overflow:auto;flex:1;padding:0 4px 8px}
 .item{padding:6px 8px;border-radius:5px;cursor:pointer;border:1px solid transparent}
@@ -125,19 +128,19 @@ button.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
 <header class="top">
   <div class="brand"><b>F5 iRule Editor NG</b> <span class="fname" id="fname"></span></div>
   <div class="actions">
-    <button id="btnNew" title="New blank iRule">New</button>
-    <button id="btnOpen" title="Open a .tcl file (or drop it on the window)">Open</button>
-    <button id="btnSave" title="Save as .tcl (Ctrl+S)">Save</button>
-    <button id="btnCopy" title="Copy the source to the clipboard">Copy</button>
-    <button id="btnFind" title="Find text (Ctrl+F)">Find</button>
-    <button id="btnDG" title="Create and edit BIG-IP data groups">Data groups</button>
-    <button id="btnAbout" title="About this app">About</button>
+    <button id="btnNew" title="New blank iRule"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg>New</button>
+    <button id="btnOpen" title="Open a .tcl file (or drop it on the window)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Open</button>
+    <button id="btnSave" title="Save as .tcl (Ctrl+S)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3"/><path d="M7 21v-7h10v7"/></svg>Save</button>
+    <button id="btnCopy" title="Copy the source to the clipboard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy</button>
+    <button id="btnFind" title="Find text (Ctrl+F)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Find</button>
+    <button id="btnDG" title="Create and edit BIG-IP data groups"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Data groups</button>
+    <button id="btnAbout" title="About this app"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About</button>
     <span class="sep"></span>
     <div class="seg">
-      <button id="modeEdit" class="on" title="Edit the source">Editor</button>
-      <button id="modeView" title="Read-only, highlighted view">Viewer</button>
+      <button id="modeEdit" class="on" title="Edit the source"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>Editor</button>
+      <button id="modeView" title="Read-only, highlighted view"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Viewer</button>
     </div>
-    <button id="btnCheck" title="Run the syntax check now">Check now</button>
+    <button id="btnCheck" title="Run the syntax check now"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Check now</button>
     <label class="chk"><input type="checkbox" id="autoCheck" checked> auto-check</label>
     <input type="file" id="fileInput" accept=".tcl,.irul,.txt,text/plain" hidden>
   </div>
@@ -153,9 +156,9 @@ button.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
 <div class="layout">
   <aside class="side">
     <div class="tabs">
-      <button id="tabEx" class="on">Examples</button>
-      <button id="tabOl">Outline</button>
-      <button id="tabRef">Reference</button>
+      <button id="tabEx" class="on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Examples</button>
+      <button id="tabOl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v4H4zM14 14h6v4h-6zM7 10v4h7"/></svg>Outline</button>
+      <button id="tabRef"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></svg>Reference</button>
     </div>
     <input id="search" type="search" placeholder="Filter examples (name, event, text)">
     <div id="list" class="list"></div>
@@ -166,8 +169,8 @@ button.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
       <input id="findText" type="search" placeholder="Find" spellcheck="false" aria-label="Find text">
       <label class="chk"><input type="checkbox" id="findCase"> match case</label>
       <span id="findCount" class="fcount"></span>
-      <button id="findPrev" title="Find previous (Shift+F3)">&uarr; Prev</button>
-      <button id="findNext" title="Find next (F3)">&darr; Next</button>
+      <button id="findPrev" title="Find previous (Shift+F3)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Prev</button>
+      <button id="findNext" title="Find next (F3)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>Next</button>
       <button id="findClose" aria-label="Close find">&times;</button>
     </div>
     <div class="scroller" id="scroller">
@@ -894,7 +897,7 @@ function showAbout() {
     '<p><b>F5 iRule Editor NG</b></p>' +
     '<p>Single-file HTML editor, viewer and syntax checker for F5 BIG-IP iRules (Tcl), ' +
     'with example rules and the F5 iRules reference.</p>' +
-    '<p><b>Author:</b> markusjupe</p>' +
+    '<p><b>Author:</b> Markus Jupe</p>' +
     '<div class="mrow"><button id="mCancel">Close</button></div></div>');
   $('mCancel').addEventListener('click', closeModal);
 }
