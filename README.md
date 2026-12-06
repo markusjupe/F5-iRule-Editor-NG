@@ -59,18 +59,11 @@ static syntax checker, and 39 example iRules.
 
 ## AI assistant and CORS
 
-The browser calls the AI server directly, so the server must allow cross-origin
-requests (CORS). Either:
-
-- enable CORS in the LM Studio server settings, or
-- run the bundled proxy, which adds the CORS headers and forwards to the server:
-
-  ```
-  node tools/cors-proxy.js 8787 http://192.168.178.43:1234
-  ```
-
-  Then set the assistant's endpoint to `http://localhost:8787/v1`. The proxy
-  listens on 127.0.0.1 only and needs Node.js 18 or newer.
+**The LLM API HTTP server must enable CORS.** The app runs in the browser and
+calls the server directly, so the server has to allow cross-origin requests. In
+LM Studio, enable CORS in the server settings before you start the server. If the
+app reports "Could not reach" for a server that is running, CORS is the first
+thing to check.
 
 Answers from the model are not checked by the app. Test every rule on a lab BIG-IP.
 
