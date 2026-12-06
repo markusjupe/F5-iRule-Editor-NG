@@ -17,8 +17,7 @@ static syntax checker, and 39 example iRules.
 - **Viewer:** a read-only, highlighted view of the same source.
 - **Outline:** lists the `when` event blocks and `proc` definitions; click to jump.
 - **Reference:** the F5 iRules reference topics: all 152 events and the global
-  commands (click to insert), plus links to the master lists and to each
-  namespace page on [clouddocs.f5.com/api/irules](https://clouddocs.f5.com/api/irules/).
+  commands (click to insert), plus the list of namespaces.
 - **Syntax checking:** runs as you type (or on demand). Problems are listed by
   severity and marked in the line-number gutter. Click a problem to jump to it.
 - **Examples:** 39 sample iRules are built in, with a short description and the
@@ -58,7 +57,7 @@ build sources are not kept in this repository.
 
 F5, BIG-IP and iRules are trademarks of F5, Inc. in the United States and other
 countries. This project is not affiliated with, sponsored by, or endorsed by F5,
-Inc. The iRule reference links point to F5's public documentation.
+Inc.
 
 ## License
 
