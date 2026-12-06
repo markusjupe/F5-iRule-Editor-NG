@@ -40,24 +40,9 @@ event and command lists are built in and may not match every TMOS version.
 
 ## Development
 
-The page is a single file with the CSS, the checker, the UI and the example rules
-inlined. The sources are in `src/`:
-
-- `src/template.html`: page layout and CSS
-- `src/core.js`: tokenizer and static checker (no DOM, testable in Node)
-- `src/ui.js`: editor, viewer, outline and examples UI
-- `src/build.js`: inlines the sources and the example rules into `irule-editor.html`
-
-To rebuild, put the example `.tcl` files and their index `README.md` in one folder
-(they are in git history at commit `2477ad0`) and run:
-
-```
-git archive 2477ad0 | tar -x -C ./examples
-node src/build.js ./examples irule-editor.html
-```
-
-Edit the sources in `src/` and rebuild, or edit `irule-editor.html` directly for
-small changes (rebuilding will overwrite such edits).
+The repository holds only the app: `irule-editor.html` is the complete page, with
+its CSS, checker, UI and example rules inlined. Edit that file directly. The
+build sources are not kept in this repository.
 
 ## License
 
