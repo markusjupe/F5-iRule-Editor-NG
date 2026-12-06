@@ -770,14 +770,11 @@ function renderRef() {
   const q = S.query.toLowerCase();
   const match = s => !q || s.toLowerCase().includes(q);
   const evs = REF_EVENTS.filter(match);
-  const nss = [...REF_NAMESPACES].filter(match);
   const cmds = REF_GLOBAL_CMDS.filter(match);
   let h = '<div class="sec">Events (' + evs.length + ') – click to insert a when block</div>';
   h += evs.map(ev => '<div class="item" data-ev="' + esc(ev) + '"><div class="n">' + esc(ev) + '</div>' +
        (REF_DEPRECATED_EVENTS[ev] ? '<div class="e dep">deprecated: ' + esc(REF_DEPRECATED_EVENTS[ev]) + '</div>' : '') +
        '</div>').join('');
-  h += '<div class="sec">Namespaces (' + nss.length + ')</div>';
-  h += nss.map(ns => '<div class="item"><div class="n">' + esc(ns) + '::</div></div>').join('');
   h += '<div class="sec">Global commands (' + cmds.length + ') – click to insert</div>';
   h += cmds.map(c => '<div class="item" data-cmd="' + esc(c) + '"><div class="n">' + esc(c) + '</div></div>').join('');
   return h;

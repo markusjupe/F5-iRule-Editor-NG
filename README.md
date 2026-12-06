@@ -24,7 +24,7 @@ static syntax checker, and 39 example iRules.
   `class lookup` statements. Data groups are saved in the browser.
 - **Outline:** lists the `when` event blocks and `proc` definitions; click to jump.
 - **Reference:** the F5 iRules reference topics: all 152 events and the global
-  commands (click to insert), plus the list of namespaces.
+  commands (click to insert).
 - **Syntax checking:** runs as you type (or on demand). Problems are listed by
   severity and marked in the line-number gutter. Click a problem to jump to it.
 - **Examples:** 39 sample iRules are built in, with a short description and the
