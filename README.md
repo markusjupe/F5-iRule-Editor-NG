@@ -52,6 +52,9 @@ static syntax checker, and 39 example iRules.
   verify: it reports "verified" if the rule is unchanged, otherwise it updates the line.
 - **Open and drop:** open a `.tcl` file with the Open button, or drag it onto
   the window.
+- **Encoding:** always UTF-8. A byte-order mark is removed when a file is opened, and
+  files are saved as UTF-8 without BOM, so Linux Tcl does not see stray characters.
+  If a file is not valid UTF-8, the bad bytes are replaced and you get a warning.
 - **Draft autosave:** your last text is kept in the browser's local storage, so
   it survives a reload.
 - **AI assistant:** asks a local model for help with iRules: write a rule from a

@@ -15,7 +15,7 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);font:13px/1.4 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:auto auto 1fr auto;height:100vh;overflow:hidden}
 header.top{display:flex;align-items:center;gap:10px;padding:7px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .brand{font-size:15px;white-space:nowrap}.brand b{color:var(--accent)}
-#doctabs{display:flex;gap:2px;align-items:flex-end;background:var(--gut);padding:4px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;min-height:30px}
+#doctabs{display:flex;gap:2px;align-items:flex-end;background:var(--gut);padding:4px 8px 0 278px;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;min-height:30px}
 .dtab{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid var(--line);border-bottom:none;border-radius:6px 6px 0 0;background:var(--panel);color:var(--muted);cursor:pointer;font-size:12px;max-width:220px}
 .dtab.on{background:var(--panel2);color:var(--text);border-color:var(--accent)}
 .dtab-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -132,6 +132,7 @@ button{display:inline-flex;align-items:center;gap:0}
 .about p{margin:6px 0;color:var(--muted)}
 .about b{color:var(--text)}
 @media (max-width:1000px){.layout{grid-template-columns:1fr}.side,.diag{display:none}}
+@media (max-width:1000px){#doctabs{padding-left:8px}}
 </style>
 </head>
 <body>
@@ -209,6 +210,7 @@ button{display:inline-flex;align-items:center;gap:0}
 <footer class="status">
   <img class="app-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjRkNWUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYjgwMDFmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCNnKSIvPgogIDxwYXRoIGQ9Ik0yNCAxNGMtNSAwLTcgMi42LTcgN3Y4YzAgMy0xLjYgNS00LjUgNiAyLjkgMSA0LjUgMyA0LjUgNnY4YzAgNC40IDIgNyA3IDciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik00MCAxNGM1IDAgNyAyLjYgNyA3djhjMCAzIDEuNiA1IDQuNSA2LTIuOSAxLTQuNSAzLTQuNSA2djhjMCA0LjQtMiA3LTcgNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iNC41IiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo=" alt="" width="16" height="16">
   <span id="pos"></span>
+  <span id="enc" title="Text encoding of the open file; files are saved as UTF-8"></span>
   <span id="stats"></span>
   <span id="sum"></span>
   <span id="counts2"></span>
@@ -651,7 +653,8 @@ let CUR = 0;
 /* ---------- document handling ---------- */
 function isModified() { return ed.value !== S.baseline; }
 
-function setDoc(text, name, isBaseline) {
+function setDoc(text, name, isBaseline, enc) {
+  if (enc) S.enc = enc;
   ed.value = text.replace(/\r\n?/g, '\n');
   S.name = name;
   S.baseline = isBaseline ? ed.value : null;
@@ -692,6 +695,7 @@ function updateTitle() {
   const mod = isModified();
   $('fname').textContent = S.name + (mod ? ' •' : '');
   document.title = (mod ? '• ' : '') + S.name + ' – F5 iRule Editor NG';
+  $('enc').textContent = S.enc;
   renderTabs();
 }
 
@@ -845,7 +849,7 @@ function setTab(t) {
 function loadExample(i) {
   const x = EXAMPLES[i];
   if (!x || !confirmDiscard()) return;
-  setDoc(x.code, x.file, true);
+  setDoc(x.code, x.file, true, 'UTF-8');
   renderList();
   setMode('edit');
 }
@@ -857,13 +861,13 @@ function docModified(d) { return d.baseline === null || d.text !== d.baseline; }
 function syncActive() {
   const d = DOCS[CUR];
   if (!d) return;
-  d.name = S.name; d.text = ed.value; d.baseline = S.baseline;
+  d.name = S.name; d.text = ed.value; d.baseline = S.baseline; d.enc = S.enc;
 }
 
 // Show the active tab in the editor
 function loadActive() {
   const d = DOCS[CUR];
-  S.name = d.name; S.baseline = d.baseline;
+  S.name = d.name; S.baseline = d.baseline; S.enc = d.enc || 'UTF-8';
   ed.value = d.text;
   scroller.scrollTop = 0; scroller.scrollLeft = 0;
   refresh(true);
@@ -878,11 +882,11 @@ function switchDoc(i) {
 }
 
 // Open a document in a new tab and show it
-function addDoc(text, name, isBaseline) {
+function addDoc(text, name, isBaseline, enc) {
   syncActive();
-  DOCS.push({ name: name, text: text.replace(/\r\n?/g, '\n'), baseline: null });
+  DOCS.push({ name: name, text: text.replace(/\r\n?/g, '\n'), baseline: null, enc: enc || 'UTF-8' });
   CUR = DOCS.length - 1;
-  setDoc(text, name, isBaseline);
+  setDoc(text, name, isBaseline, enc || 'UTF-8');
 }
 
 function closeDoc(i) {
@@ -890,7 +894,7 @@ function closeDoc(i) {
   const d = DOCS[i];
   if (docModified(d) && !confirm('Close "' + d.name + '" without saving?')) return;
   if (DOCS.length === 1) {
-    DOCS[0] = { name: 'untitled.tcl', text: TEMPLATE, baseline: null };
+    DOCS[0] = { name: 'untitled.tcl', text: TEMPLATE, baseline: null, enc: 'UTF-8' };
     CUR = 0;
     loadActive();
     return;
@@ -944,11 +948,24 @@ function newDoc() {
   setMode('edit');
 }
 
+// Always UTF-8: a byte-order mark is removed (Tcl under Linux can choke on it) and the text is
+// saved as UTF-8 without BOM. Bytes that are not valid UTF-8 are replaced and reported.
+function decodeText(buf) {
+  let invalid = false;
+  try {
+    new TextDecoder('utf-8', { fatal: true }).decode(buf);
+  } catch (_) {
+    invalid = true;
+  }
+  return { text: new TextDecoder('utf-8').decode(buf), invalid: invalid };
+}
+
 async function openFile(file) {
   if (!file) return;
-  const text = await file.text();
-  addDoc(text, file.name, true);
+  const dec = decodeText(await file.arrayBuffer());
+  addDoc(dec.text, file.name, true, 'UTF-8');
   renderList();
+  if (dec.invalid) toast('Not valid UTF-8: invalid bytes were replaced. Check the text before saving.');
 }
 
 /* ---------- modal dialogs: Save as and About ---------- */
@@ -1016,6 +1033,7 @@ function saveFile(name) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   S.name = name;
   S.baseline = ed.value;
+  S.enc = 'UTF-8';
   updateTitle();
   renderList();
   toast('Saved ' + name);
