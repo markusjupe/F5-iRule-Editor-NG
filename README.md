@@ -4,6 +4,10 @@
 
 ## Screenshots
 
+| AI assistant (ask a local LLM) | AI suggestion at the cursor (inline help) |
+|---|---|
+| ![AI assistant](docs/screenshot-ai-dialog.png) | ![AI suggestion](docs/screenshot-ai-assistant.png) |
+
 | Examples panel with a built-in rule loaded |
 |---|
 | ![Examples](docs/screenshot-examples.png) |
@@ -16,10 +20,6 @@
 |---|
 | ![Examples](docs/screenshot-examples-use.png) |
 
-| AI assistant (ask a local LLM) | AI suggestion at the cursor (inline help) |
-|---|---|
-| ![AI assistant](docs/screenshot-ai-dialog.png) | ![AI suggestion](docs/screenshot-ai-assistant.png) |
-
 ## About
 
 `F5-iRule-Editor-NG.html` is a single, self-contained HTML page for writing, reading
@@ -30,7 +30,17 @@ a static syntax checker, the F5 iRules reference, 229 example iRules, a data gro
 editor and an AI assistant.
 
 ## Features
-
+- **Examples:** 229 sample iRules are built in (39 of our own and 190 from the F5 irules-toolbox), with a short description and the
+  events each one uses. Load one, or filter the list by name, event, or text.
+- **AI assistant:** asks a local model for help with iRules: write a rule from a
+  request, explain, review, or fix the checker's problems. It talks to any
+  OpenAI-compatible server, for example LM Studio's local server (default
+  `http://localhost:1234/v1`). An API key is sent as a Bearer token when given.
+  Code answers can be inserted at the cursor or replace the editor text.
+- **Inline help while writing:** press Ctrl+Space in the editor to get a code
+  suggestion for the cursor position. Tab accepts it, Esc dismisses it. Turn on
+  "suggest code automatically after a pause" in the assistant to get suggestions
+  without pressing a key.
 - **Editor:** syntax highlighting, line numbers, auto-indent, Tab/Shift+Tab
   indenting, Ctrl+/ to toggle comments, Ctrl+S to save as `.tcl`.
 - **Viewer:** a read-only, highlighted view of the same source.
@@ -46,8 +56,6 @@ editor and an AI assistant.
   commands (click to insert).
 - **Syntax checking:** runs as you type (or on demand). Problems are listed by
   severity and marked in the line-number gutter. Click a problem to jump to it.
-- **Examples:** 229 sample iRules are built in, with a short description and the
-  events each one uses. Load one, or filter the list by name, event, or text.
 - **Tabs:** several iRules can be open at once, each in its own tab. New (or the +
   button) opens a blank tab, Open adds the file in a new tab, and a tab shows an
   unsaved mark until it is saved. Close a tab with its × button; closing an unsaved
@@ -66,16 +74,6 @@ editor and an AI assistant.
   If a file is not valid UTF-8, the bad bytes are replaced and you get a warning.
 - **Draft autosave:** your last text is kept in the browser's local storage, so
   it survives a reload.
-- **AI assistant:** asks a local model for help with iRules: write a rule from a
-  request, explain, review, or fix the checker's problems. It talks to any
-  OpenAI-compatible server, for example LM Studio's local server (default
-  `http://localhost:1234/v1`). An API key is sent as a Bearer token when given.
-  Code answers can be inserted at the cursor or replace the editor text.
-- **Inline help while writing:** press Ctrl+Space in the editor to get a code
-  suggestion for the cursor position. Tab accepts it, Esc dismisses it. Turn on
-  "suggest code automatically after a pause" in the assistant to get suggestions
-  without pressing a key.
-
 ## AI assistant and CORS
 
 **The LLM API HTTP server must enable CORS.** The app runs in the browser and
