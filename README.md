@@ -4,6 +4,14 @@
 
 ## Screenshots
 
+| Examples panel with a built-in rule loaded |
+|---|
+| ![Examples](docs/screenshot-examples.png) |
+
+| Find bar with Prev, Next and Bookmark all |
+|---|
+| ![Find](docs/screenshot-find.png) |
+
 | Open a built-in example from the Examples panel |
 |---|
 | ![Examples](docs/screenshot-examples-use.png) |
