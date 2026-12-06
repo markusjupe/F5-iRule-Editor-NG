@@ -8,7 +8,7 @@
 and checking F5 BIG-IP iRules (Tcl). It needs no server, no installation and no
 internet connection: open the file in a modern browser. It includes an editor
 with syntax highlighting, a read-only viewer, an outline of the event blocks, a
-static syntax checker, and 40 example iRules.
+static syntax checker, and 39 example iRules.
 
 ## Features
 
@@ -16,9 +16,12 @@ static syntax checker, and 40 example iRules.
   indenting, Ctrl+/ to toggle comments, Ctrl+S to save as `.tcl`.
 - **Viewer:** a read-only, highlighted view of the same source.
 - **Outline:** lists the `when` event blocks and `proc` definitions; click to jump.
+- **Reference:** the F5 iRules reference topics: all 152 events and the global
+  commands (click to insert), plus links to the master lists and to each
+  namespace page on [clouddocs.f5.com/api/irules](https://clouddocs.f5.com/api/irules/).
 - **Syntax checking:** runs as you type (or on demand). Problems are listed by
   severity and marked in the line-number gutter. Click a problem to jump to it.
-- **Examples:** 40 sample iRules are built in, with a short description and the
+- **Examples:** 39 sample iRules are built in, with a short description and the
   events each one uses. Load one, or filter the list by name, event, or text.
 - **Open and drop:** open a `.tcl` file with the Open button, or drag it onto
   the window.
@@ -30,12 +33,13 @@ static syntax checker, and 40 example iRules.
 | Severity | Examples |
 |----------|----------|
 | Error | Unbalanced `{ }`, `[ ]` or `" "`; malformed `when` header; non-numeric priority |
-| Warning | Unknown event (or wrong case, such as `http_request`); `HTTP::` used outside `HTTP_*` events; statements outside `when`/`proc`; duplicate event with the same priority |
+| Warning | Unknown event (or wrong case, such as `http_request`); deprecated event or command (`AUTH_SUCCESS`, `NAME::lookup`); `HTTP::` used outside `HTTP_*` events; statements outside `when`/`proc`; duplicate event with the same priority |
 | Info | Command name that is not a known Tcl/iRule command (possible typo); unknown subcommand of `HTTP::`, `TCP::`, `IP::`, `LB::`, `STREAM::` or `SSL::`; `HTTP::redirect`/`respond` not followed by `return` |
 
 The checks are static. They do not compile the rule. Always test the rule on a
 lab BIG-IP (with `tmsh` or the iRule editor) before using it in production. The
-event and command lists are built in and may not match every TMOS version.
+event and command lists come from the F5 iRules reference and may not match every
+TMOS version. Namespaces not in the reference are reported as info.
 
 ## Using the editor
 
@@ -50,14 +54,15 @@ The repository holds only the app: `irule-editor.html` is the complete page, wit
 its CSS, checker, UI and example rules inlined. Edit that file directly. The
 build sources are not kept in this repository.
 
+## Trademarks
+
+F5, BIG-IP and iRules are trademarks of F5, Inc. in the United States and other
+countries. This project is not affiliated with, sponsored by, or endorsed by F5,
+Inc. The iRule reference links point to F5's public documentation.
+
 ## License
 
-Add your license here before publishing (for example MIT or Apache-2.0).
-
-The bundled example `mysql_proxy_l7` (a Layer 7 MySQL proxy) was originally
-published by F5 Networks. Check its license terms before redistributing it. It
-also stores database credentials in the rule itself, so it is a proof of concept
-only.
+F5 BIG-IP iRule Editor & Viewer is freeware: it may be used free of charge.
 
 The original collection of example iRules, from before this app, is preserved in
 the git history of this repository (commit `2477ad0`).
