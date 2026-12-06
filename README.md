@@ -52,6 +52,10 @@ static syntax checker, and 39 example iRules.
   OpenAI-compatible server, for example LM Studio's local server (default
   `http://localhost:1234/v1`). An API key is sent as a Bearer token when given.
   Code answers can be inserted at the cursor or replace the editor text.
+- **Inline help while writing:** press Ctrl+Space in the editor to get a code
+  suggestion for the cursor position. Tab accepts it, Esc dismisses it. Turn on
+  "suggest code automatically after a pause" in the assistant to get suggestions
+  without pressing a key.
 
 ## AI assistant and CORS
 

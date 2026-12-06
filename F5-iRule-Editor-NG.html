@@ -85,6 +85,7 @@ button{display:inline-flex;align-items:center;gap:0}
 .note{margin:0;padding:8px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px}
 .status{display:flex;gap:14px;align-items:center;padding:5px 12px;background:var(--panel);border-top:1px solid var(--line);color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden}
 .status .grow{flex:1}
+.app-logo{width:16px;height:16px;flex:none}
 #sum.bad{color:var(--err)}#sum.good{color:var(--ok)}
 #hint{overflow:hidden;text-overflow:ellipsis}
 .sec{margin:10px 6px 4px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
@@ -195,6 +196,7 @@ button{display:inline-flex;align-items:center;gap:0}
 </div>
 
 <footer class="status">
+  <svg class="app-logo" viewBox="0 0 24 24" role="img" aria-label="F5 iRule Editor NG logo"><title>F5 iRule Editor NG</title><rect width="24" height="24" rx="6" fill="#e4002b"/><path d="M9 6.5c-1.8 0-2.5 1-2.5 2.6v1.4c0 1.1-.6 1.8-1.6 2.2 1 .4 1.6 1.1 1.6 2.2v1.4c0 1.6.7 2.6 2.5 2.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 6.5c1.8 0 2.5 1 2.5 2.6v1.4c0 1.1.6 1.8 1.6 2.2-1 .4-1.6 1.1-1.6 2.2v1.4c0 1.6-.7 2.6-2.5 2.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.7" fill="#fff"/></svg>
   <span id="pos"></span>
   <span id="stats"></span>
   <span id="sum"></span>
@@ -1404,6 +1406,7 @@ const AI_UI_HTML =
   '<div class="ai-row"><label for="aiModel">Model</label><div class="ai-model"><select id="aiModel"></select><button id="aiLoad">Load models</button></div></div>' +
   '<div class="ai-opts">' +
   '<label><input type="checkbox" id="aiSrc"> send the current editor source</label>' +
+  '<label><input type="checkbox" id="aiAuto"> suggest code automatically after a pause</label>' +
   '<label><input type="checkbox" id="aiRemember"> remember the API key in this browser (stored unencrypted)</label>' +
   '</div>' +
   '<div class="ai-status" id="aiStatus"></div>' +
@@ -1682,6 +1685,7 @@ function openAI() {
   $('aiKey').value = AI.key;
   $('aiRemember').checked = !!AI.cfg.remember;
   $('aiSrc').checked = !!AI.cfg.useSrc;
+  $('aiAuto').checked = !!AI.cfg.autoSuggest;
   const sel = $('aiModel');
   sel.appendChild(new Option(AI.cfg.model || '(click Load models)', AI.cfg.model || ''));
 
@@ -1698,6 +1702,7 @@ function openAI() {
     } catch (_) {}
   });
   $('aiSrc').addEventListener('change', e => { AI.cfg.useSrc = e.target.checked; aiSaveCfg(); });
+  $('aiAuto').addEventListener('change', e => { AI.cfg.autoSuggest = e.target.checked; aiSaveCfg(); });
   sel.addEventListener('change', () => { AI.cfg.model = sel.value; aiSaveCfg(); });
   $('aiLoad').addEventListener('click', aiLoadModels);
   $('aiSend').addEventListener('click', aiSendFree);
@@ -1714,6 +1719,156 @@ function openAI() {
 }
 
 $('btnAI').addEventListener('click', openAI);
+
+/* ---------- inline help while writing: suggestions at the cursor ---------- */
+// Ctrl+Space in the editor asks the model for code at the cursor. The suggestion is shown
+// above the editor; Tab accepts it, Esc dismisses it. With "suggest automatically" on, a
+// request also starts after a 2.5 s pause in typing.
+const AI_COMPLETE_SYSTEM = 'You complete F5 BIG-IP iRule code (Tcl). Return only the code to insert at the cursor: no explanation, no markdown fences, and do not repeat code that is already before or after the cursor. Use only real iRule events and commands.';
+const AI_INLINE = { run: null, text: '', timer: null, accepting: false };
+
+(function aiSugCss() {
+  const st = document.createElement('style');
+  st.textContent = [
+    '#aiSug{position:fixed;left:276px;right:336px;bottom:38px;z-index:20;background:var(--panel2);border:1px solid var(--accent);border-radius:6px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.45);font-size:12px}',
+    '#aiSug[hidden]{display:none}',
+    '#aiSug pre{margin:0 0 6px;padding:6px 8px;background:var(--bg);border:1px solid var(--line);border-radius:4px;font:12px/18px var(--mono);white-space:pre;overflow:auto;max-height:180px;color:var(--text)}',
+    '#aiSug .aisug-tools{display:flex;gap:6px;align-items:center;color:var(--muted)}',
+    '#aiSug .aisug-tools span{margin-right:auto}'
+  ].join('\n');
+  document.head.appendChild(st);
+})();
+
+function aiSugEl() {
+  let b = $('aiSug');
+  if (!b) {
+    b = document.createElement('div');
+    b.id = 'aiSug';
+    b.hidden = true;
+    document.body.appendChild(b);
+  }
+  return b;
+}
+
+function aiSugHide() {
+  const b = $('aiSug');
+  if (b) b.hidden = true;
+  AI_INLINE.text = '';
+}
+
+// Show a suggestion (code, with Accept) or a status message; text only, no HTML
+function aiSugSet(msg, code) {
+  const b = aiSugEl();
+  b.textContent = '';
+  const tools = aiEl('div', 'aisug-tools');
+  if (code) {
+    b.appendChild(aiEl('pre', null, code));
+    tools.append(aiEl('span', null, 'AI suggestion at the cursor'), aiBtn('Accept (Tab)', aiSugAccept));
+  } else {
+    tools.append(aiEl('span', null, msg));
+  }
+  tools.appendChild(aiBtn('Dismiss (Esc)', aiSugDismiss));
+  b.appendChild(tools);
+  b.hidden = false;
+  AI_INLINE.text = code || '';
+}
+
+function aiSugAccept() {
+  const code = AI_INLINE.text;
+  if (!code) { aiSugDismiss(); return; }
+  AI_INLINE.accepting = true;
+  ed.setRangeText(code, ed.selectionStart, ed.selectionEnd, 'end');
+  ed.dispatchEvent(new Event('input'));
+  AI_INLINE.accepting = false;
+  aiSugHide();
+  ed.focus();
+}
+
+function aiSugDismiss() {
+  if (AI_INLINE.run) AI_INLINE.run.abort();
+  aiSugHide();
+}
+
+async function aiInlineRequest() {
+  if (AI_INLINE.run) return;
+  if (!AI.cfg.model) { aiSugSet('Choose a model in the AI assistant first (AI assistant button).'); return; }
+  const pos = ed.selectionStart;
+  const prefix = ed.value.slice(0, pos).split('\n').slice(-160).join('\n');
+  const suffix = ed.value.slice(ed.selectionEnd).split('\n').slice(0, 30).join('\n');
+  const ctrl = new AbortController();
+  AI_INLINE.run = ctrl;
+  aiSugSet('Thinking...');
+  const url = aiBase() + '/chat/completions';
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: aiHeaders(true),
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        model: AI.cfg.model,
+        temperature: 0.2,
+        max_tokens: 1024,
+        stream: false,
+        messages: [
+          { role: 'system', content: AI_COMPLETE_SYSTEM },
+          { role: 'user', content: 'Code before the cursor:\n```tcl\n' + prefix + '\n```\nCode after the cursor:\n```tcl\n' + suffix + '\n```\nWrite the code to insert at the cursor.' }
+        ]
+      })
+    });
+    if (!r.ok) throw new Error(aiHttpMsg(r.status));
+    const j = await r.json();
+    const choice = j && j.choices && j.choices[0];
+    let code = String((choice && choice.message && choice.message.content) || '').replace(/<think>[\s\S]*?<\/think>/g, '');
+    const fenced = /```[^\n]*\n([\s\S]*?)```/.exec(code);
+    if (fenced) code = fenced[1];
+    code = code.replace(/^\n+/, '').replace(/\s+$/, '');
+    if (!code) {
+      aiSugSet(choice && choice.finish_reason === 'length'
+        ? 'No suggestion: the token limit ran out during reasoning.'
+        : 'No suggestion from the model.');
+      return;
+    }
+    aiSugSet(null, code);
+  } catch (e) {
+    if (!ctrl.signal.aborted) aiSugSet(aiErr(e, url));
+  } finally {
+    AI_INLINE.run = null;
+  }
+}
+
+// Typing hides the suggestion and cancels a request; auto mode schedules a new one after a pause
+function aiInlineOnInput() {
+  if (AI_INLINE.accepting) return;
+  if (AI_INLINE.run) AI_INLINE.run.abort();
+  aiSugHide();
+  clearTimeout(AI_INLINE.timer);
+  if (AI.cfg.autoSuggest && AI.cfg.model && S.mode === 'edit' && $('modal').hidden) {
+    AI_INLINE.timer = setTimeout(() => {
+      if ($('modal').hidden && S.mode === 'edit') aiInlineRequest();
+    }, 2500);
+  }
+}
+ed.addEventListener('input', aiInlineOnInput);
+
+// Capture phase on document: runs before the editor's own keys (Tab indents there)
+document.addEventListener('keydown', e => {
+  if (e.target !== ed) return;
+  if (e.ctrlKey && e.code === 'Space') {
+    e.preventDefault(); e.stopPropagation();
+    clearTimeout(AI_INLINE.timer);
+    aiInlineRequest();
+    return;
+  }
+  const b = $('aiSug');
+  if (!b || b.hidden) return;
+  if (e.key === 'Tab' && !e.shiftKey && AI_INLINE.text) {
+    e.preventDefault(); e.stopPropagation();
+    aiSugAccept();
+  } else if (e.key === 'Escape') {
+    e.preventDefault(); e.stopPropagation();
+    aiSugDismiss();
+  }
+}, true);
 
 </script>
 </body>
