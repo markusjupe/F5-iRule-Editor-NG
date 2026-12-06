@@ -1,6 +1,6 @@
 # F5-iRule-Editor-NG
 
-![Screenshot of the iRule Editor & Viewer](docs/screenshot.png)
+![Screenshot of F5 iRule Editor NG](docs/screenshot.png)
 
 ## Screenshots
 
