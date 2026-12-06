@@ -47,6 +47,10 @@ static syntax checker, and 39 example iRules.
   button) opens a blank tab, Open adds the file in a new tab, and a tab shows an
   unsaved mark until it is saved. Close a tab with its × button; closing an unsaved
   tab asks first.
+- **Metadata:** the Metadata button opens a form for Created by, Date, Version,
+  Change-ID, Modified by and Description. They are written as Tcl comments at the top
+  of the rule, between `# --- begin metadata ---` and `# --- end metadata ---`. Opening the
+  form again loads the values, and saving replaces the block.
 - **SHA-256 checksum:** the Checksum button writes the SHA-256 of the rule as the first
   line (`# SHA-256: ...`), computed over the rest of the text. Press it again to
   verify: it reports "verified" if the rule is unchanged, otherwise it updates the line.

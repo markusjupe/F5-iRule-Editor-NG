@@ -26,8 +26,8 @@ header.top{display:flex;align-items:center;gap:10px;padding:7px 12px;background:
 .actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}
 button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:5px 10px;cursor:pointer;font:inherit}
 button:hover{border-color:var(--accent)}
-button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:5px 0 0 5px}.seg button:last-child{border-radius:0 5px 5px 0}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;text-shadow:0 0 1px rgba(0,0,0,.35)}
+.seg button{color:#e6ebf2;font-weight:600}.seg button.on{color:#ffffff;background:var(--accent);border-color:var(--accent)}.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:5px 0 0 5px}.seg button:last-child{border-radius:0 5px 5px 0}
 .ic{width:15px;height:15px;margin-right:6px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 button{display:inline-flex;align-items:center;gap:0}
 .tabs button .ic{margin-right:4px;width:13px;height:13px}
@@ -116,6 +116,9 @@ button{display:inline-flex;align-items:center;gap:0}
 .ac div{padding:0 10px;cursor:pointer;white-space:pre;color:var(--text)}
 .ac div.sel{background:var(--accent);color:#fff}
 .box.wide{width:min(780px,95vw)}
+.meta{display:flex;flex-direction:column;gap:8px}
+.meta-row{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:start;color:var(--muted);font-size:13px}
+.meta-row textarea{min-height:70px}
 .dg{display:grid;grid-template-columns:200px 1fr;gap:14px}
 .dg-side{display:flex;flex-direction:column;gap:8px;min-width:0}
 .dg-list{max-height:340px;overflow:auto;border-right:1px solid var(--line);padding-right:8px}
@@ -156,6 +159,7 @@ button{display:inline-flex;align-items:center;gap:0}
       <button id="modeView" title="Read-only, highlighted view"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl">Viewer</span></button>
     </div>
     <button id="btnCheck" title="Run the syntax check now"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span class="lbl">Check now</span></button>
+    <button id="btnMeta" title="Enter the rule metadata (creator, date, version, change ID, description) as comments"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Metadata</button>
     <button id="btnSum" title="Add or verify a SHA-256 checksum of this rule (first line)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M9 12l2 2 4-4"/></svg><span class="lbl">Checksum</span></button>
     <label class="chk"><input type="checkbox" id="autoCheck" checked> auto-check</label>
     <input type="file" id="fileInput" accept=".tcl,.irul,.txt,text/plain" hidden>
@@ -2059,6 +2063,111 @@ async function checksumRun() {
 }
 
 $('btnSum').addEventListener('click', checksumRun);
+
+/* ===================== rule metadata as Tcl comments ===================== */
+// A metadata block at the top of the rule, between two marker lines, so it can be found and
+// replaced later. It sits below the SHA-256 line if the rule has one.
+const META_BEGIN = '# --- begin metadata ---';
+const META_END = '# --- end metadata ---';
+const META_BLOCK_RE = /^# --- begin metadata ---\n[\s\S]*?^# --- end metadata ---\n?/m;
+const META_FIELDS = [
+  ['created', 'Created by'],
+  ['date', 'Date'],
+  ['version', 'Version'],
+  ['change', 'Change-ID'],
+  ['modified', 'Modified by'],
+  ['desc', 'Description']
+];
+const META_LABELS = { 'Created by': 'created', 'Date': 'date', 'Version': 'version',
+  'Change-ID': 'change', 'Modified by': 'modified', 'Description': 'desc' };
+
+// Read the fields of an existing block; returns null when the rule has no block
+function metaParse(text) {
+  const m = META_BLOCK_RE.exec(text);
+  if (!m) return null;
+  const out = {};
+  let key = null;
+  for (const line of m[0].split('\n')) {
+    const kv = /^# (Created by|Date|Version|Change-ID|Modified by|Description):\s?(.*)$/.exec(line);
+    if (kv) {
+      key = META_LABELS[kv[1]];
+      out[key] = kv[2];
+    } else if (key === 'desc' && /^#   /.test(line)) {
+      out.desc += '\n' + line.slice(4);
+    }
+  }
+  return out;
+}
+
+// Build the comment block from the form values; every line is a Tcl comment
+function metaBuild(f) {
+  const lines = [META_BEGIN];
+  lines.push('# Created by: ' + f.created);
+  lines.push('# Date: ' + f.date);
+  lines.push('# Version: ' + f.version);
+  lines.push('# Change-ID: ' + f.change);
+  lines.push('# Modified by: ' + f.modified);
+  const desc = (f.desc || '').split('\n');
+  lines.push('# Description: ' + desc[0]);
+  for (const d of desc.slice(1)) lines.push('#   ' + d);
+  lines.push(META_END);
+  return lines.join('\n') + '\n';
+}
+
+// Put the block into the text: replaces an existing block, otherwise adds it at the top
+function metaApply(text, block) {
+  const body = text.replace(META_BLOCK_RE, '');
+  const sum = /^# SHA-256: [0-9a-f]{64}\n/.exec(body);
+  const head = sum ? sum[0] : '';
+  return head + block + body.slice(head.length);
+}
+
+function metaToday() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+
+function metaOpen() {
+  const cur = metaParse(ed.value) || {};
+  const defaults = { created: '', date: metaToday(), version: '1.0', change: '', modified: '', desc: '' };
+  openModal('Rule metadata', '', true);
+  const rows = META_FIELDS.map(([id, label]) => {
+    const field = id === 'desc'
+      ? '<textarea id="m_' + id + '" spellcheck="false"></textarea>'
+      : '<input id="m_' + id + '" type="text" spellcheck="false">';
+    return '<label class="meta-row"><span>' + label + '</span>' + field + '</label>';
+  }).join('');
+  $('mBody').innerHTML = '<div class="meta">' + rows +
+    '<div class="hint" id="mErr"></div>' +
+    '<div class="mrow"><button id="mCancel">Cancel</button><button id="mSave" class="on">Insert / update</button></div></div>';
+  for (const [id] of META_FIELDS) {
+    const v = cur[id] !== undefined ? cur[id] : defaults[id];
+    $('m_' + id).value = v;
+  }
+  $('m_created').focus();
+  $('mCancel').addEventListener('click', closeModal);
+  $('mSave').addEventListener('click', metaSave);
+}
+
+function metaSave() {
+  const f = {};
+  for (const [id] of META_FIELDS) {
+    const v = $('m_' + id).value;
+    f[id] = id === 'desc' ? v.replace(/\r\n?/g, '\n').replace(/\s+$/, '') : v.replace(/[\r\n]+/g, ' ').trim();
+  }
+  const next = metaApply(ed.value, metaBuild(f));
+  closeModal();
+  ed.focus();
+  ed.select();
+  if (!document.execCommand('insertText', false, next)) {
+    ed.value = next;
+    ed.dispatchEvent(new Event('input'));
+  }
+  toast('Metadata written. Run Checksum again if the rule has one.');
+}
+
+$('btnMeta').addEventListener('click', metaOpen);
 
 </script>
 </body>
