@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iRule Editor &amp; Viewer</title>
+<style>
+:root{--bg:#0e1116;--panel:#151a22;--panel2:#1c222c;--line:#2a313c;--text:#d8dee9;--muted:#8b95a5;--accent:#4aa3ff;
+--err:#ff6b6b;--warn:#f5b94a;--info:#7cb8ff;--ok:#7ddc9a;--gut:#11151c;
+--c-com:#6a9955;--c-str:#ce9178;--c-var:#9cdcfe;--c-kw:#c586c0;--c-ev:#ffd866;--c-ns:#4ec9b0;--c-num:#b5cea8;
+--c-b0:#ffd700;--c-b1:#da70d6;--c-b2:#4fc1ff;--c-p:#8b95a5;--mono:Consolas,"Cascadia Mono","Courier New",monospace}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:13px/1.4 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;height:100vh;overflow:hidden}
+header.top{display:flex;align-items:center;gap:10px;padding:7px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-size:15px;white-space:nowrap}.brand b{color:var(--accent)}
+.fname{color:var(--muted);font-size:12px;margin-left:6px}
+.actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:5px 10px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:5px 0 0 5px}.seg button:last-child{border-radius:0 5px 5px 0}
+.sep{width:1px;height:20px;background:var(--line)}
+.chk{color:var(--muted);display:flex;gap:4px;align-items:center}
+.layout{display:grid;grid-template-columns:270px 1fr 330px;min-height:0}
+.side,.diag{background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.side{border-right:1px solid var(--line)}
+.diag{border-left:1px solid var(--line)}
+.tabs{display:flex;gap:4px;padding:8px 8px 0}
+.tabs button{flex:1;border-radius:5px 5px 0 0}
+#search{margin:8px;padding:6px 8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;font:inherit}
+.list{overflow:auto;flex:1;padding:0 4px 8px}
+.item{padding:6px 8px;border-radius:5px;cursor:pointer;border:1px solid transparent}
+.item:hover{background:var(--panel2)}
+.item.active{border-color:var(--accent);background:var(--panel2)}
+.item .n{font-family:var(--mono);font-size:12px;color:#e6edf3;word-break:break-all}
+.item .d{color:var(--muted);font-size:11.5px;margin-top:2px}
+.item .e{color:var(--c-ev);font-family:var(--mono);font-size:11px;margin-top:2px}
+.item.d{cursor:default;color:var(--muted)}
+.main{min-height:0;display:flex;flex-direction:column;min-width:0}
+.scroller{flex:1;overflow:auto;display:flex;align-items:flex-start;background:var(--bg)}
+.gutter{position:sticky;left:0;z-index:2;flex:0 0 auto;align-self:flex-start;width:60px;padding:8px 10px 8px 0;background:var(--gut);border-right:1px solid var(--line);text-align:right;color:#56606e;font:13px/20px var(--mono);user-select:none}
+.ln{height:20px;cursor:pointer;position:relative;padding-right:4px}
+.ln:hover{color:var(--text)}
+.ln.m-error{color:var(--err)}
+.ln.m-warning{color:var(--warn)}
+.ln.m-info{color:var(--info)}
+.ln.m-error::before,.ln.m-warning::before,.ln.m-info::before{content:"";position:absolute;left:4px;top:7px;width:6px;height:6px;border-radius:50%;background:currentColor}
+.ln.flash{background:rgba(74,163,255,.25);color:var(--text)}
+.code{position:relative;flex:0 0 auto;align-self:flex-start}
+.code textarea,.code pre{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:8px 14px;border:0;font:13px/20px var(--mono);white-space:pre;tab-size:4;overflow:hidden;text-align:left;box-sizing:border-box}
+.code pre{pointer-events:none;color:var(--text);background:transparent}
+.code textarea{resize:none;outline:none;background:transparent;color:transparent;caret-color:var(--text);z-index:1}
+.code textarea::selection{background:rgba(74,163,255,.35)}
+.view .code textarea{display:none}
+.view .code{position:relative}
+.view .code pre{position:relative;pointer-events:auto;user-select:text;height:auto;min-height:100%}
+.t-c{color:var(--c-com);font-style:italic}
+.t-s{color:var(--c-str)}
+.t-v{color:var(--c-var)}
+.t-k{color:var(--c-kw)}
+.t-e{color:var(--c-ev);font-weight:bold}
+.t-n{color:var(--c-ns)}
+.t-num{color:var(--c-num)}
+.t-b0{color:var(--c-b0)}.t-b1{color:var(--c-b1)}.t-b2{color:var(--c-b2)}
+.t-p{color:var(--c-p)}
+.diag-head{padding:10px 12px 6px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}
+.counts{display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+.cnt{padding:2px 7px;border-radius:10px;background:var(--panel2)}
+.cnt.error{color:var(--err)}.cnt.warning{color:var(--warn)}.cnt.info{color:var(--info)}
+.diags{list-style:none;margin:0;padding:8px;overflow:auto;flex:1}
+.diags li{padding:7px 9px;border-radius:5px;cursor:pointer;border-left:3px solid;margin-bottom:6px;background:var(--panel2)}
+.diags li:hover{filter:brightness(1.15)}
+.diags li.error{border-color:var(--err)}
+.diags li.warning{border-color:var(--warn)}
+.diags li.info{border-color:var(--info)}
+.diags li.ok{border-color:var(--ok);cursor:default;color:var(--ok)}
+.diags li.ok:hover{filter:none}
+.dl{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.dc{color:var(--muted)}
+.dm{margin-top:3px;font-size:12.5px}
+.note{margin:0;padding:8px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px}
+.status{display:flex;gap:14px;align-items:center;padding:5px 12px;background:var(--panel);border-top:1px solid var(--line);color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden}
+.status .grow{flex:1}
+#sum.bad{color:var(--err)}#sum.good{color:var(--ok)}
+#hint{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1000px){.layout{grid-template-columns:1fr}.side,.diag{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>iRule</b> Editor &amp; Viewer <span class="fname" id="fname"></span></div>
+  <div class="actions">
+    <button id="btnNew" title="New blank iRule">New</button>
+    <button id="btnOpen" title="Open a .tcl file (or drop it on the window)">Open</button>
+    <button id="btnSave" title="Save as .tcl (Ctrl+S)">Save</button>
+    <button id="btnCopy" title="Copy the source to the clipboard">Copy</button>
+    <span class="sep"></span>
+    <div class="seg">
+      <button id="modeEdit" class="on" title="Edit the source">Editor</button>
+      <button id="modeView" title="Read-only, highlighted view">Viewer</button>
+    </div>
+    <button id="btnCheck" title="Run the syntax check now">Check now</button>
+    <label class="chk"><input type="checkbox" id="autoCheck" checked> auto-check</label>
+    <input type="file" id="fileInput" accept=".tcl,.irul,.txt,text/plain" hidden>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <div class="tabs">
+      <button id="tabEx" class="on">Examples</button>
+      <button id="tabOl">Outline</button>
+    </div>
+    <input id="search" type="search" placeholder="Filter examples (name, event, text)">
+    <div id="list" class="list"></div>
+  </aside>
+
+  <main class="main">
+    <div class="scroller" id="scroller">
+      <div class="gutter" id="gutter"></div>
+      <div class="code" id="code">
+        <pre id="hl" aria-hidden="true"></pre>
+        <textarea id="src" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="iRule source"></textarea>
+      </div>
+    </div>
+  </main>
+
+  <section class="diag">
+    <div class="diag-head">
+      <b>Problems</b>
+      <div class="counts" id="counts"></div>
+    </div>
+    <ul id="diags" class="diags"></ul>
+    <p class="note">Static checks only: they catch brace/bracket/quote errors, malformed and unknown events, HTTP:: commands in the wrong event, and likely typos. They do not replace compiling the rule on a BIG-IP (tmsh or the iRule editor). Built-in lists may be incomplete for your TMOS version.</p>
+  </section>
+</div>
+
+<footer class="status">
+  <span id="pos"></span>
+  <span id="stats"></span>
+  <span id="sum"></span>
+  <span id="counts2"></span>
+  <span class="grow"></span>
+  <span id="hint" data-default="Ctrl+S save · Ctrl+/ comment · Tab indent · drop a .tcl file to open">Ctrl+S save · Ctrl+/ comment · Tab indent · drop a .tcl file to open</span>
+</footer>
+
+<script>
+const EXAMPLES = [{"file":"afm_sap_idle_timeout.tcl","desc":"1-hour idle timeout for SAP connections (AFM)","events":"CLIENT_ACCEPTED","code":"# AFM: extend idle timeout for SAP connections\n#\n# Purpose:  Keep long-lived SAP sessions from being dropped by the default\n#           idle timeout. Applies to the virtual server carrying SAP traffic.\n# Events:   CLIENT_ACCEPTED\n\nwhen CLIENT_ACCEPTED {\n    # Idle timeout in seconds (3600 = 1 hour)\n    IP::idle_timeout 3600\n\n    set destination [IP::local_addr]\n    log local0.info \"AFM iRule: SAP connection accepted for destination $destination\"\n}\n"},{"file":"server_idle_timeout.tcl","desc":"1-hour idle timeout on the server side","events":"SERVER_CONNECTED","code":"# Set a 1-hour idle timeout on the server-side connection\n#\n# Events: SERVER_CONNECTED\n\nwhen SERVER_CONNECTED {\n    # Seconds (3600 = 1 hour)\n    IP::idle_timeout 3600\n}\n"},{"file":"udp_idle_timeout.tcl","desc":"60-second idle timeout for UDP","events":"CLIENT_ACCEPTED","code":"# Set a 60-second idle timeout for UDP (IP protocol 17) client connections\n#\n# Events: CLIENT_ACCEPTED\n\nwhen CLIENT_ACCEPTED {\n    if { [IP::protocol] == 17 } {\n        IP::idle_timeout 60\n        log local0.info \"UDP idle timeout 60s, client [IP::client_addr]:[UDP::client_port]\"\n    }\n}\n"},{"file":"cve_2011_3192_range_filter.tcl","desc":"Drop Range headers with 40+ ranges (Apache Killer)","events":"HTTP_REQUEST","code":"# Mitigation for CVE-2011-3192 (\"Apache Killer\" Range header DoS)\n#\n# Drops requests whose Range header contains 40 or more comma-separated ranges.\n# Events:   HTTP_REQUEST\n\nwhen HTTP_REQUEST {\n    if { [HTTP::header exists \"Range\"] } {\n        set range_header [HTTP::header \"Range\"]\n\n        # 40 or more commas means 41+ ranges requested\n        if { [regexp {(,.*?){40,}} $range_header] } {\n            log local0.warning \"CVE-2011-3192 Range attack detected from [IP::client_addr]: [llength [split $range_header \",\"]] ranges requested\"\n            drop\n            return\n        }\n    }\n}\n"},{"file":"client_cert_serial_check.tcl","desc":"Allow only listed client certificate serials","events":"CLIENTSSL_CLIENTCERT","code":"# Client certificate serial number allowlist\n#\n# Requires a client SSL profile that requests/requires a client certificate.\n# Only clients whose certificate serial number is in the data group below\n# are allowed through; everything else is reset.\n#\n# Data group:  allowed_cert_serials  (type: string)\n#              Values are serial numbers in the format returned by\n#              X509::serial_number (lower-case hex, colon separated).\n#\n# Events:      CLIENTSSL_CLIENTCERT\n\nwhen CLIENTSSL_CLIENTCERT {\n    # No certificate presented: reset the connection\n    if { [SSL::cert count] == 0 } {\n        reject\n        return\n    }\n\n    set serial [X509::serial_number [SSL::cert 0]]\n    log local0.info \"Client certificate received, serial: $serial\"\n\n    if { [class exists allowed_cert_serials] && [class match $serial equals allowed_cert_serials] } {\n        log local0.info \"Client certificate accepted, serial: $serial\"\n    } else {\n        log local0.warning \"Client certificate rejected, serial not in allowlist: $serial\"\n        reject\n    }\n}\n"},{"file":"http_extension_filter.tcl","desc":"Block .exe/.txt, route images and PHP to their own pools","events":"HTTP_REQUEST","code":"# HTTP request filter: block selected file types and route by file type\n#\n# - *.exe and *.txt   -> answered locally with a notice, never forwarded\n# - images            -> image_pool\n# - *.php             -> php_pool\n# - everything else   -> http_pool\n#\n# Notes:\n#  - switch -glob is evaluated top-down; the first match wins.\n#  - The path is lower-cased so \".EXE\" and \".exe\" are both caught.\n#  - Pool names are placeholders; create them on the BIG-IP first.\n#\n# Events:   HTTP_REQUEST\n\nwhen HTTP_REQUEST {\n    switch -glob [string tolower [HTTP::path]] {\n        \"*.exe\" {\n            HTTP::respond 200 content \"\u003chtml>This web server does not support requests for .exe files.\u003c/html>\"\n            log local0.info \"Blocked request for .exe file: [HTTP::path]\"\n        }\n        \"*.txt\" {\n            HTTP::respond 200 content \"\u003chtml>This web server does not support requests for .txt files.\u003c/html>\"\n            log local0.info \"Blocked request for .txt file: [HTTP::path]\"\n        }\n        \"*.jpg\" -\n        \"*.gif\" -\n        \"*.png\" {\n            pool image_pool\n        }\n        \"*.php\" {\n            pool php_pool\n        }\n        default {\n            pool http_pool\n        }\n    }\n}\n"},{"file":"credit_card_mask_stream.tcl","desc":"Mask card numbers in text responses with STREAM","events":"HTTP_RESPONSE, STREAM_MATCHED","code":"# Mask credit card numbers in HTTP responses (STREAM profile)\n#\n# Only responses for requests whose path ends in one of the configured\n# suffixes are inspected. Card numbers matching the regex are replaced with\n# asterisks while the response streams through the BIG-IP.\n#\n# Requirements:\n#  - A Stream profile must be assigned to the virtual server.\n#  - Card numbers are NOT logged. Logging the match would store the very\n#    data this rule is meant to hide.\n#\n# Events:   RULE_INIT, HTTP_REQUEST, HTTP_RESPONSE, STREAM_MATCHED\n\nwhen RULE_INIT {\n    # Regex for common card number formats (Amex, Visa, MasterCard, Discover).\n    # Keep it in braces so Tcl does not substitute inside it.\n    set static::cc_regex {(?:3[47]\\d{2})(?:[ ,-]?\\d{5}\\d?){2}|(?:4\\d{3})(?:[ ,-]?\\d{4}){3}|(?:5[1-5]\\d{2})(?:[ ,-]?\\d{4}){3}|(?:6011)(?:[ ,-]?\\d{4}){3}}\n\n    # Replacement text (may be empty to remove the number altogether)\n    set static::replacement_text \"****************\"\n\n    # Only inspect responses for requests ending in these suffixes\n    set static::uri_suffixes [list .aspx .asp .html]\n\n    # Set to 1 to log masking activity (never logs the card number itself)\n    set static::debug 0\n}\n\nwhen HTTP_REQUEST {\n    set check_response 0\n    set path [string tolower [HTTP::path]]\n\n    foreach suffix $static::uri_suffixes {\n        if { [string match \"*$suffix\" $path] } {\n            set check_response 1\n            break\n        }\n    }\n\n    if { $check_response } {\n        # Streaming needs an unchunked response, so ask for HTTP/1.0\n        if { [HTTP::version] eq \"1.1\" } {\n            if { [HTTP::header is_keepalive] } {\n                HTTP::header replace \"Connection\" \"Keep-Alive\"\n            }\n            HTTP::version \"1.0\"\n        }\n        if { $static::debug } {\n            log local0.debug \"[IP::client_addr]:[TCP::client_port]: inspecting response for [HTTP::path]\"\n        }\n    }\n}\n\nwhen HTTP_RESPONSE {\n    # Only text responses can carry card numbers in a readable form\n    if { $check_response && [HTTP::header value Content-Type] contains \"text\" } {\n        STREAM::expression \"@$static::cc_regex@$static::replacement_text@\"\n        STREAM::enable\n    }\n}\n\nwhen STREAM_MATCHED {\n    if { $static::debug } {\n        log local0.debug \"[IP::client_addr]:[TCP::client_port]: masked a card-number match\"\n    }\n}\n"},{"file":"http_stream_hostname_rewrite.tcl","desc":"Rewrite internal host names in responses, redirect a legacy URL","events":"HTTP_REQUEST, HTTP_RESPONSE","code":"# Rewrite an internal backend host name in text responses, and redirect a\n# legacy URL to the backend host\n#\n# - Requests: no compression (so STREAM can read the body), no streaming\n# - Legacy proxy URL is redirected to the backend host name\n# - Responses: text content only; internal host name replaced with the\n#   public host name via STREAM\n#\n# All host names are placeholders (RFC 2606 / example.*).\n#\n# Events:   HTTP_REQUEST, HTTP_RESPONSE\n\nwhen HTTP_REQUEST {\n    # Do not stream the request side\n    STREAM::disable\n\n    # Ask the server not to compress, otherwise STREAM cannot match the body\n    HTTP::header remove \"Accept-Encoding\"\n\n    # Example: redirect a legacy proxy URL to the backend host name\n    if { [HTTP::uri] contains \"/legacy/proxy.ibr?url=http%3A%2F%2Fapp.example.com%2Fservice\" } {\n        HTTP::redirect [string map {\"app.example.com\" \"backend-01.example.internal\"} [HTTP::uri]]\n    }\n}\n\nwhen HTTP_RESPONSE {\n    # Only text content (HTML, JS, CSS, ...) can contain host names\n    if { [HTTP::header value Content-Type] contains \"text\" } {\n        # Replace \"backend-01.example.internal:80\" and \"backend-01\" with the public host name\n        STREAM::expression {@backend-01.example.internal:80@app.example.com@ @backend-01@app.example.com@}\n        STREAM::enable\n    }\n}\n"},{"file":"http_to_https_rewrite.tcl","desc":"Change http:// to https:// in Location headers and text bodies","events":"HTTP_REQUEST, HTTP_RESPONSE","code":"# Rewrite http:// links to https:// in text responses, and fix Location headers\n#\n# - Requests: no compression, so the response body can be rewritten\n# - Responses:\n#     * Location header: http:// is changed to https://\n#     * Text bodies:     every http:// is changed to https:// with STREAM\n#\n# Events: HTTP_REQUEST, HTTP_RESPONSE\n\nwhen HTTP_REQUEST {\n    # Ask the server not to compress the response\n    HTTP::header remove Accept-Encoding\n\n    # Do not stream the request side\n    STREAM::disable\n}\n\nwhen HTTP_RESPONSE {\n    # Fix redirects that point back to plain HTTP\n    if { [HTTP::header exists Location] } {\n        HTTP::header replace Location [string map {\"http://\" \"https://\"} [HTTP::header Location]]\n    }\n\n    # Rewrite links in text content only\n    if { [HTTP::header Content-Type] contains \"text\" } {\n        STREAM::expression {@http://@https://@}\n        STREAM::enable\n    }\n}\n"},{"file":"uri_query_param_removal.tcl","desc":"Strip a query-string parameter before it reaches the server","events":"HTTP_REQUEST","code":"# Strip a query-string parameter from the request URI before it reaches the server\n#\n# Example parameter: X-EXAMPLE-CONTEXT=\u003cvalue>\n#\n# The name=value pair is removed, and any separator characters it leaves\n# behind (\"&&\", a leading \"?&\" or a trailing \"&\") are cleaned up.\n# The parameter value is not logged, since it may be session data.\n#\n# Events:   HTTP_REQUEST\n\nwhen HTTP_REQUEST {\n    set param_name \"X-EXAMPLE-CONTEXT\"\n\n    if { [HTTP::query] contains \"${param_name}=\" } {\n        set uri         [HTTP::uri]\n        set param_value [URI::query $uri $param_name]\n\n        # Remove the pair, then tidy up the separators it leaves behind\n        set new_uri [string map [list \"${param_name}=${param_value}\" \"\"] $uri]\n        set new_uri [string map {\"&&\" \"&\" \"?&\" \"?\"} $new_uri]\n        set new_uri [string trimright $new_uri \"&\"]\n\n        HTTP::uri $new_uri\n        log local0.info \"Removed $param_name from URI: [HTTP::path]\"\n    }\n}\n"},{"file":"uri_node_switch.tcl","desc":"Route by URI to a specific node, pool, or redirect","events":"HTTP_REQUEST","code":"# Send requests to a specific node based on the URI\n#\n# - URIs containing \"fast.jpg\"  -> node 192.0.2.10\n# - URIs containing \"broken.gif\" -> node 192.0.2.30\n# - URIs containing \"f5\"        -> redirect to https://www.f5.com\n# - everything else             -> test_pool\n#\n# Events: HTTP_REQUEST\n\nwhen HTTP_REQUEST {\n    switch -glob [HTTP::uri] {\n        \"*fast.jpg*\" {\n            node 192.0.2.10\n        }\n        \"*broken.gif*\" {\n            node 192.0.2.30\n        }\n        \"*f5*\" {\n            HTTP::redirect \"https://www.f5.com/\"\n        }\n        default {\n            pool test_pool\n        }\n    }\n}\n"},{"file":"shop_redirect_by_source.tcl","desc":"Redirect or route admin paths depending on client source","events":"HTTP_REQUEST","code":"# Shop host routing: admin/backend paths are redirected or sent to a secure pool\n# depending on the client's source address\n#\n# Host:   shop.example.com\n# Data group \"internal_clients\" (type: address) lists clients that may reach\n# the admin paths directly.\n#\n# - Internal clients on port 80:\n#     * admin paths -> redirected to HTTPS\n#     * /tcc*       -> pool shop_secure_pool\n# - All other clients:\n#     * admin paths and /tcc* -> redirected back to http://shop.example.com\n#\n# Events: HTTP_REQUEST\n\nwhen HTTP_REQUEST {\n    if { [HTTP::host] ne \"shop.example.com\" } {\n        return\n    }\n\n    # Paths that must be served over HTTPS for internal clients\n    set admin_paths [list \\\n        \"/shop/SLDSystem\" \"/shop/WFS/SLDSystem\" \"/shop/CCS/SLDSystem\" \\\n        \"/shop/SMC\" \"/shop/WFS/SMC\" \"/shop/CCS/SMC\" \\\n        \"/shop/PrcSystem\" \"/shop/WFS/PrcSystem\" \"/shop/CCS/PrcSystem\" \\\n        \"/shop/statistics\" \\\n    ]\n\n    set uri [HTTP::uri]\n    set is_admin 0\n    foreach p $admin_paths {\n        if { [string match \"$p*\" $uri] } {\n            set is_admin 1\n            break\n        }\n    }\n    set is_tcc [string match \"/tcc*\" $uri]\n\n    if { [class exists internal_clients] && [class match [IP::client_addr] equals internal_clients] } {\n        if { $is_admin && [TCP::local_port] == 80 } {\n            HTTP::redirect \"https://[HTTP::host][HTTP::uri]\"\n        } elseif { $is_tcc } {\n            pool shop_secure_pool\n        }\n    } else {\n        if { $is_admin || $is_tcc } {\n            HTTP::redirect \"http://[HTTP::host]\"\n        }\n    }\n}\n"},{"file":"relocation_redirect.tcl","desc":"Redirect a moved site, with an allowlist exemption","events":"HTTP_REQUEST","code":"# Relocation redirect for a moved website, with an exemption for internal clients\n#\n# - Requests under /move are never redirected (the relocation notice itself)\n# - Clients in the data group \"allowed_clients\" stay on the default pool\n#   while it has active members\n# - All other clients are redirected to the new domain\n#\n# Data group:  allowed_clients  (type: address)\n#\n# Events:      HTTP_REQUEST\n\nwhen HTTP_REQUEST {\n    if { [HTTP::uri] contains \"/move\" } {\n        return\n    }\n\n    set default_pool [LB::server pool]\n\n    if { [class exists allowed_clients] && [class match [IP::client_addr] equals allowed_clients] } {\n        if { [active_members $default_pool] >= 1 } {\n            pool $default_pool\n        }\n        return\n    }\n\n    switch -- [HTTP::host] {\n        \"www.old-domain.example\" -\n        \"old-domain.example\"     {\n            HTTP::redirect \"https://www.new-domain.example/move.html\"\n        }\n        \"www.old-shop.example\"   {\n            HTTP::redirect \"https://www.new-shop.example/move.html\"\n        }\n    }\n}\n"},{"file":"host_routing_by_port.tcl","desc":"Select a virtual server by local port for a host name","events":"HTTP_REQUEST","code":"# Host-based routing to another virtual server, selected by local port\n#\n# For requests whose Host header contains the placeholder host name, the\n# local listening port picks the target virtual server. Other ports return\n# \"URL Blocked\".\n#\n# Placeholders: \u003chost-name>, /Common/REPLACE_ME_VS\n#\n# Events: HTTP_REQUEST\n\nwhen HTTP_REQUEST {\n    if { [HTTP::host] contains \"host-name.example.com\" } {\n        log local0.info \"Host=[HTTP::host] port=[TCP::local_port] client=[IP::client_addr]\"\n\n        switch [TCP::local_port] {\n            8401 -\n            8402 -\n            8403 -\n            8404 -\n            8405 -\n            8406 {\n                virtual /Common/REPLACE_ME_VS\n            }\n            default {\n                HTTP::respond 200 content \"URL Blocked\"\n            }\n        }\n    }\n}\n"},{"file":"host_routing_acl.tcl","desc":"Host-based routing with a client ACL and URI rewrite","events":"HTTP_REQUEST","code":"# Host-based routing with a client ACL\n#\n# For the placeholder host name:\n#   - \"/download/\" is removed from the URI (the target server has no such path)\n#   - clients in the data group \"internal_networks\" are sent to the virtual\n#     server /Common/REPLACE_ME_VS\n#   - all other clients get \"URL Blocked\"\n#\n# Note: the original file had an unconditional virtual-server switch as the\n# first step, which made the ACL check unreachable. This version applies the\n# ACL. Restore the old behavior by removing the class check if needed.\n#\n# Placeholders: \u003chost-name>, /Common/REPLACE_ME_VS\n# Data group:   internal_networks (type: address)\n#\n# Events: HTTP_REQUEST\n\nwhen HTTP_REQUEST {\n    if { [HTTP::host] contains \"host-name.example.com\" } {\n        log local0.info \"Host=[HTTP::host] client=[IP::client_addr] uri=[HTTP::uri]\"\n\n        if { [HTTP::uri] contains \"/download/\" } {\n            HTTP::uri [string map {\"/download/\" \"/\"} [HTTP::uri]]\n        }\n\n        if { [class exists internal_networks] && [class match [IP::client_addr] equals internal_networks] } {\n            virtual /Common/REPLACE_ME_VS\n        } else {\n            HTTP::respond 200 content \"URL Blocked\"\n        }\n    }\n}\n"},{"file":"host_redirect_https.tcl","desc":"Redirect a host to HTTPS","events":"HTTP_REQUEST","code":"# Redirect HTTP requests for the placeholder host to HTTPS\n#\n# Placeholder: host-name.example.com\n#\n# Events: HTTP_REQUEST\n\nwhen HTTP_REQUEST {\n    if { [HTTP::host] contains \"host-name.example.com\" } {\n        log local0.info \"Redirecting to HTTPS: [HTTP::host][HTTP::uri]\"\n        HTTP::redirect \"https://[HTTP::host][HTTP::uri]\"\n    }\n}\n"},{"file":"jsessionid_persistence.tcl","desc":"Persist on JSESSIONID (cookie or path parameter)","events":"HTTP_REQUEST, HTTP_RESPONSE","code":"# Persistence on JSESSIONID (cookie or URL path parameter), 1-hour timeout\n#\n# Clients are kept on the same server by the JSESSIONID value:\n#   1. from the JSESSIONID cookie, if present\n#   2. otherwise from a path parameter, e.g. /path/app.jsp;jsessionid=XYZ?a=1\n#\n# Session IDs are not logged.\n#\n# Events: HTTP_REQUEST, HTTP_RESPONSE\n\nwhen HTTP_REQUEST {\n    set session_id \"\"\n\n    if { [HTTP::cookie exists \"JSESSIONID\"] } {\n        set session_id [string tolower [HTTP::cookie \"JSESSIONID\"]]\n    } else {\n        # Path parameter: the value sits after \"jsessionid=\" (11 characters)\n        set path_id [findstr [string tolower [HTTP::path]] \"jsessionid=\" 11]\n        if { $path_id ne \"\" } {\n            set session_id $path_id\n        }\n    }\n\n    if { $session_id ne \"\" } {\n        persist uie $session_id 3600\n    }\n}\n\nwhen HTTP_RESPONSE {\n    # Add a persistence record when the server sets a new JSESSIONID\n    if { [HTTP::cookie exists \"JSESSIONID\"] } {\n        persist add uie [string tolower [HTTP::cookie \"JSESSIONID\"]] 3600\n    }\n}\n"},{"file":"persist_hash_xff.tcl","desc":"Hash persistence on X-Forwarded-For client IP","events":"HTTP_REQUEST","code":"# Hash persistence on the original client IP, behind a proxy or load balancer\n#\n# If X-Forwarded-For is present, its first address (the original client) is\n# used as the persistence key. Otherwise the TCP client address is used.\n#\n# Events: HTTP_REQUEST\n\nwhen HTTP_REQUEST {\n    set xff [HTTP::header value X-Forwarded-For]\n\n    if { $xff ne \"\" } {\n        set key [string trim [lindex [split $xff \",\"] 0]]\n        persist hash $key\n        log local0.debug \"X-Forwarded-For found, persistence key: $key\"\n    } else {\n        persist hash [IP::client_addr]\n        log local0.debug \"No X-Forwarded-For, persistence key: [IP::client_addr]\"\n    }\n}\n"},{"file":"src_ip_pool_selection.tcl","desc":"Choose the pool by source IP via a data group (with variants)","events":"CLIENT_ACCEPTED","code":"# Select the pool by client source IP\n#\n# The original rules used long nested if/else chains, one branch per source\n# range. This version uses one data group that maps client networks to pool\n# names, which is easier to maintain.\n#\n# Data group:  src_pool_map  (type: address, value = pool name)\n#     Example entries:\n#         192.0.2.0/24    -> pool_region_01\n#         198.51.100.0/24 -> pool_region_02\n#\n# Clients that match no entry use the default pool \"pool_default\".\n#\n# Variants at the bottom show two other patterns (health check, and\n# \"stay on pool_a if it has members\"). Use one at a time.\n#\n# Events: CLIENT_ACCEPTED\n\nwhen CLIENT_ACCEPTED {\n    if { [class exists src_pool_map] } {\n        set target_pool [class match -value [IP::client_addr] equals src_pool_map]\n        if { $target_pool ne \"\" } {\n            pool $target_pool\n            return\n        }\n    }\n    pool pool_default\n}\n\n# --- Variant A: single network to pool_a, else pool_b ----------------------\n# when CLIENT_ACCEPTED {\n#     if { [class match [IP::client_addr] equals src_net_a] } {\n#         pool pool_a\n#     } else {\n#         pool pool_b\n#     }\n# }\n\n# --- Variant B: pool_a only if it has active members, else pool_b ----------\n# when CLIENT_ACCEPTED {\n#     if { [class match [IP::client_addr] equals src_net_a] && [active_members pool_a] >= 1 } {\n#         pool pool_a\n#     } else {\n#         pool pool_b\n#     }\n# }\n\n# --- Variant C: use the pool only while a given member is up ----------------\n# when CLIENT_ACCEPTED {\n#     if { [class match [IP::client_addr] equals src_net_a] \\\n#          && [LB::status pool pool_region_01 member 192.0.2.21 22] eq \"up\" } {\n#         pool pool_region_01\n#     } else {\n#         pool pool_region_02\n#     }\n# }\n"},{"file":"client_port_range_select.tcl","desc":"Accept only a client source-port range","events":"CLIENT_ACCEPTED","code":"# Accept clients only on a given client-side source port range\n#\n# Connections whose client port (on the client-side listener) is between\n# 49000 and 60000 go to Pool_Web. All other connections are rejected.\n#\n# Events: CLIENT_ACCEPTED\n\nwhen CLIENT_ACCEPTED {\n    set client_remote \"[IP::client_addr]:[TCP::client_port]\"\n    set client_local  \"[IP::local_addr clientside]:[TCP::local_port clientside]\"\n    set local_port    [TCP::local_port clientside]\n\n    if { $local_port >= 49000 && $local_port \u003c= 60000 } {\n        pool Pool_Web\n        log local0.info \"Connection accepted: client($client_remote) \u003c-> ($client_local)\"\n    } else {\n        log local0.info \"Connection rejected: client($client_remote) \u003c-> ($client_local)\"\n        reject\n    }\n}\n"},{"file":"rate_class_by_source.tcl","desc":"Rate-limit listed clients, fixed pool for one client","events":"CLIENT_ACCEPTED","code":"# Bandwidth limit per client, and fixed pool for one host\n#\n# - Clients in \"bandwidth_limited_clients\" (type: address) get the rate class\n#   \"exch_rate_1M\" (1 MBit/s). Create that rate class first.\n# - One specific client is always sent to pool \"my_pool\".\n#\n# Events: CLIENT_ACCEPTED\n\nwhen CLIENT_ACCEPTED {\n    if { [IP::addr [IP::client_addr] equals 192.0.2.10] } {\n        pool my_pool\n    }\n\n    if { [class exists bandwidth_limited_clients] && [class match [IP::remote_addr] equals bandwidth_limited_clients] } {\n        rate-class exch_rate_1M\n    }\n}\n"},{"file":"snat_exempt_datagroup.tcl","desc":"SNAT none for IPsec destinations, automap otherwise","events":"CLIENT_ACCEPTED","code":"# SNAT exemption for IPsec destinations\n#\n# Traffic to destinations listed in data group \"nat_exempt_ipsec\" keeps its\n# source address (SNAT none), which IPsec tunnels need. All other traffic\n# uses automap.\n#\n# Data group:  nat_exempt_ipsec  (type: address)\n#\n# Events:      CLIENT_ACCEPTED\n\nwhen CLIENT_ACCEPTED {\n    if { [class exists nat_exempt_ipsec] && [class match [IP::local_addr] equals nat_exempt_ipsec] } {\n        snat none\n    } else {\n        snat automap\n    }\n    log local0.info \"Connection accepted for destination [IP::local_addr]\"\n}\n"},{"file":"smtp_relay_snat.tcl","desc":"Fixed SNAT address for allowed SMTP relay clients","events":"CLIENT_ACCEPTED","code":"# SMTP relay: use a fixed SNAT address for allowed relay clients\n#\n# Clients in the data group \"smtp_relay_allowed\" are SNATed to a fixed IP\n# that the mail server accepts for relaying. All other clients use automap.\n#\n# Data group:  smtp_relay_allowed  (type: address)\n#\n# Events:      CLIENT_ACCEPTED\n\nwhen CLIENT_ACCEPTED {\n    # Fixed relay source address that the mail server allows\n    set relay_snat_ip \"192.0.2.31\"\n\n    if { [class exists smtp_relay_allowed] && [class match [IP::client_addr] equals smtp_relay_allowed] } {\n        snat $relay_snat_ip\n    } else {\n        snat automap\n    }\n}\n"},{"file":"smtp_command_logging.tcl","desc":"Inspect and optionally log SMTP commands","events":"CLIENT_DATA","code":"# SMTP command inspection and logging\n#\n# Collects each client SMTP command line, logs MAIL FROM, RCPT TO and\n# Subject lines when debug is on, and forwards every command unchanged.\n#\n# Debug is OFF by default. Logging addresses and subjects stores personal\n# data, so enable it only when you need it.\n#\n# Events: RULE_INIT, CLIENT_ACCEPTED, CLIENT_DATA, CLIENT_CLOSED\n\nwhen RULE_INIT {\n    set static::debug 0\n    set static::log_prefix \"SMTP-VS-CONNECTION\"\n}\n\nwhen CLIENT_ACCEPTED {\n    set static::client_ip   [IP::client_addr]\n    set static::client_port [TCP::client_port]\n    set static::smtp_vs_ip   [IP::local_addr]\n    set static::smtp_vs_port [TCP::local_port]\n\n    if { $static::debug } {\n        log local0.debug \"$static::log_prefix: $static::client_ip:$static::client_port -> $static::smtp_vs_ip:$static::smtp_vs_port: connection established\"\n    }\n\n    TCP::collect\n}\n\nwhen CLIENT_DATA {\n    set cdata [TCP::payload]\n\n    # Wait until a complete line has arrived\n    if { [string length $cdata] \u003c= 0 || [string first \"\\r\\n\" $cdata] \u003c 0 } {\n        return\n    }\n\n    if { $static::debug } {\n        if { $cdata starts_with \"MAIL FROM:\" } {\n            log local0.debug \"$static::log_prefix: $static::client_ip:$static::client_port: sender $cdata\"\n        } elseif { $cdata starts_with \"RCPT TO:\" } {\n            log local0.debug \"$static::log_prefix: $static::client_ip:$static::client_port: recipient $cdata\"\n        } elseif { $cdata starts_with \"Subject:\" } {\n            log local0.debug \"$static::log_prefix: $static::client_ip:$static::client_port: subject $cdata\"\n        }\n    }\n\n    TCP::release\n    TCP::collect\n}\n\nwhen CLIENT_CLOSED {\n    if { $static::debug } {\n        log local0.debug \"$static::log_prefix: $static::client_ip:$static::client_port: connection closed\"\n    }\n}\n"},{"file":"session_logging.tcl","desc":"Log client and server connection details","events":"CLIENT_ACCEPTED, SERVER_CONNECTED","code":"# Log client and server connection details\n#\n# Events: CLIENT_ACCEPTED, SERVER_CONNECTED\n\nwhen CLIENT_ACCEPTED {\n    set client \"[IP::client_addr]:[TCP::client_port]\"\n    log local0.info \"Client connection accepted from $client\"\n}\n\nwhen SERVER_CONNECTED {\n    set server \"[IP::server_addr]:[TCP::server_port]\"\n    log local0.info \"Server connection to $server established for client $client\"\n}\n"},{"file":"remote_hsl_syslog.tcl","desc":"Remote High-Speed Logging of connections (syslog format)","events":"CLIENT_ACCEPTED","code":"# Remote High-Speed Logging (HSL) of every new connection in syslog format\n#\n# Sends one RFC 5424-style line per accepted connection to a remote syslog\n# server through a Log Publisher. Also writes the line to /var/log/ltm (local0.info)\n# for debugging; remove that line in production if it is not needed.\n#\n# Setup:\n#   - Log Publisher: /Common/Log-Publisher_Remote_HSL\n#     (remote syslog destination, reachable via the management or a data VLAN)\n#   - See F5 article K50040950 for management-interface HSL\n#\n# Events: RULE_INIT, CLIENT_ACCEPTED, CLIENT_CLOSED\n\nwhen RULE_INIT {\n    set static::hostname [info hostname]\n}\n\nwhen CLIENT_ACCEPTED {\n    set remote_hsl [HSL::open -publisher /Common/Log-Publisher_Remote_HSL]\n\n    set timestamp [clock clicks -milliseconds]\n    set vs_name   [virtual name]\n    set cs_protocol_ip [IP::protocol]\n    set cs_client_ip   [clientside {IP::remote_addr}]\n    set cs_client_port [clientside {TCP::remote_port}]\n    set cs_server_ip   [clientside {IP::local_addr}]\n    set cs_server_port [clientside {TCP::local_port}]\n\n    # \u003c134> = facility local0, severity info\n    set output \"\u003c134>1 [clock format [expr {$timestamp / 1000}] -format \"%Y-%m-%dT%H:%M:%S\" -gmt true].[format {%03u} [expr {$timestamp % 1000}]] ${static::hostname} Virtual-Server-Name:$vs_name IP-PROTOCOL:$cs_protocol_ip CLIENT-IP:$cs_client_ip CLIENT-PORT:$cs_client_port SERVER-IP:$cs_server_ip SERVER-PORT:$cs_server_port\"\n\n    HSL::send $remote_hsl $output\n    log local0.info $output\n}\n\nwhen CLIENT_CLOSED {\n    catch { unset remote_hsl }\n}\n"},{"file":"remote_hsl_ip_protocol.tcl","desc":"Remote HSL logging per IP protocol","events":"CLIENT_ACCEPTED","code":"# Remote High-Speed Logging (HSL) per IP protocol\n#\n# Logs a connection for these IP protocols:\n#     1 ICMP   6 TCP   17 UDP   47 GRE   50 ESP\n# Other protocols are ignored.\n#\n# Configuration: Log Publisher /Common/Log-Publisher_Remote_HSL\n# Reference:     https://en.wikipedia.org/wiki/List_of_IP_protocol_numbers\n#\n# Note: CLIENT_ACCEPTED only fires for TCP flows, so this rule only sees\n# TCP connections on a standard virtual server. For other protocols, use an\n# IP-protocol virtual server with a flow-based event.\n#\n# Events: RULE_INIT, CLIENT_ACCEPTED, CLIENT_CLOSED\n\nwhen RULE_INIT {\n    array set static::proto_names {\n        1  ICMP\n        6  TCP\n        17 UDP\n        47 GRE\n        50 ESP\n    }\n}\n\nwhen CLIENT_ACCEPTED {\n    set protocol [IP::protocol]\n    if { ![info exists static::proto_names($protocol)] } {\n        return\n    }\n\n    set my_hsl [HSL::open -publisher /Common/Log-Publisher_Remote_HSL]\n    set req_start_time [clock format [clock seconds] -format \"%Y/%m/%d %H:%M:%S\"]\n    set source_ip      [IP::client_addr]\n    set dest_ip        [IP::local_addr]\n    set proto_name     $static::proto_names($protocol)\n\n    set msg \"HSL: IP-PROTOCOL=$protocol ($proto_name) Request-Time=$req_start_time SOURCE_IP=$source_ip DEST_IP=$dest_ip\"\n    HSL::send $my_hsl $msg\n    log local0.info $msg\n}\n\nwhen CLIENT_CLOSED {\n    catch { unset my_hsl }\n}\n"},{"file":"maintenance_page_inline.tcl","desc":"Inline 503 maintenance page when no pool member is up","events":"HTTP_REQUEST","code":"# Serve a maintenance page when the pool has no active members\n#\n# If the default pool has no active members, the client receives an inline\n# maintenance page (HTTP 503) instead of a connection error.\n#\n# Events: HTTP_REQUEST\n\nwhen HTTP_REQUEST {\n    set vs_pool [LB::server pool]\n\n    if { [active_members $vs_pool] \u003c 1 } {\n        log local0.warning \"No active members in $vs_pool, serving maintenance page to [IP::client_addr] for [HTTP::uri]\"\n\n        HTTP::respond 503 content {\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003chead>\n    \u003cmeta charset=\"UTF-8\">\n    \u003ctitle>Maintenance\u003c/title>\n    \u003cstyle>\n        body { margin: 0; font-family: Verdana, Helvetica, Arial, sans-serif; font-size: 14px; color: #625746; background: #ffffff; }\n        #MainContent { max-width: 900px; margin: 330px auto 0; padding: 0 20px; }\n        #MainContent p { width: 450px; }\n        a { color: #60A2B9; }\n        a:hover { text-decoration: none; }\n    \u003c/style>\n\u003c/head>\n\u003cbody>\n    \u003cdiv id=\"MainContent\">\n        \u003cp>\u003cstrong>Maintenance Mode\u003c/strong>\u003c/p>\n        \u003cp>We are making some changes to the site and expect to be back in a couple of minutes.\u003c/p>\n        \u003cp>We apologize for the inconvenience.\u003c/p>\n    \u003c/div>\n\u003c/body>\n\u003c/html>} \"Content-Type\" \"text/html; charset=UTF-8\" \"Retry-After\" \"120\" \"Cache-Control\" \"no-store\"\n    }\n}\n"},{"file":"sorry_page_pool.tcl","desc":"Fail over to a sorry pool when no pool member is up","events":"HTTP_REQUEST","code":"# Fail over to a \"sorry\" pool when the primary pool has no active members\n#\n# Configure a pool named \"my_sorry_pool\" that serves a static notice page.\n#\n# Events: HTTP_REQUEST\n\nwhen HTTP_REQUEST {\n    set vs_pool [LB::server pool]\n\n    if { [active_members $vs_pool] \u003c 1 } {\n        log local0.warning \"No active members in $vs_pool for [IP::client_addr] requesting [HTTP::uri], using sorry pool\"\n        pool my_sorry_pool\n    }\n}\n"},{"file":"lb_member_delay_test.tcl","desc":"Lab helper: delay responses from one pool member","events":"LB_SELECTED","code":"# Lab/test helper: add an artificial delay for one pool member\n#\n# Adds a delay after load balancing for requests sent to a given pool member.\n# Use in test environments only.\n#\n# Note: the iRules `after` command takes MILLISECONDS. The original values\n# (5 and 2) were most likely meant as seconds; they are written here as\n# 5000 ms and 2000 ms. Change them as needed.\n#\n# Events:   LB_SELECTED\n\nwhen LB_SELECTED {\n    set delayed_member \"192.0.2.13\"\n\n    if { [LB::server addr] eq $delayed_member } {\n        if { [HTTP::uri] eq \"/welcome.php\" } {\n            after 5000\n        } else {\n            after 2000\n        }\n    }\n}\n"},{"file":"asm_policy_by_uri.tcl","desc":"Choose the ASM policy from the URI (switch example)","events":"HTTP_REQUEST","code":"# Choose the ASM policy from the request URI\n#\n# Requests containing \"/bypass\" use ASM-Policy1; all others use ASM-Policy2.\n#\n# Example of switch vs. if/elseif: a switch is easier to read and extend\n# than a chain of if statements. The switch below uses glob patterns.\n#\n# Events: HTTP_REQUEST\n\nwhen HTTP_REQUEST {\n    switch -glob [HTTP::uri] {\n        \"*/bypass*\" {\n            ASM::enable /Common/ASM-Policy1\n        }\n        default {\n            ASM::enable /Common/ASM-Policy2\n        }\n    }\n    log local0.info \"ASM enabled, current policy: [ASM::policy]\"\n}\n"},{"file":"tls_legacy_cipher_warning.tcl","desc":"Warn clients using legacy TLS, serve the warning image","events":"CLIENTSSL_HANDSHAKE, HTTP_REQUEST","code":"# Warn clients that negotiate a legacy TLS version (anything but TLS 1.1/1.2/1.3)\n#\n# - The handshake records whether the negotiated version is acceptable.\n# - For legacy clients, the first HTML request gets a warning page. The page\n#   sets a cookie, so the warning is shown only once per browser.\n# - The warning page's background image is served from an iFile\n#   (\"login_background\") at the URI \"/login_background\".\n#\n# Requirements:\n#   - iFile \"login_background\" (an image file uploaded to the BIG-IP)\n#\n# Events: RULE_INIT, CLIENTSSL_HANDSHAKE, HTTP_REQUEST\n\nwhen RULE_INIT {\n    set static::image_uri \"/login_background\"\n\n    set static::warning_page {\u003c!DOCTYPE html>\n\u003chtml>\n\u003chead>\n\u003cmeta http-equiv=\"CACHE-CONTROL\" content=\"NO-CACHE\">\n\u003cmeta http-equiv=\"PRAGMA\" content=\"NO-CACHE\">\n\u003cstyle type=\"text/css\">\n    body { margin: 0; font-family: Verdana, Arial, Helvetica, sans-serif; color: #EAFFFE; background: #00a2d0; }\n    #page { position: relative; width: 940px; height: 100%; margin: 0 auto; top: 10px; background: #00a2d0 url(/login_background) no-repeat; }\n    .title { padding-top: 300px; margin: 0 130px; font-size: 12pt; font-weight: bold; line-height: 1em; }\n    .text  { margin: 10px 130px; font-size: 10pt; line-height: 1em; }\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cdiv id=\"page\">\n    \u003cdiv class=\"title\">Your browser uses an outdated security protocol\u003c/div>\n    \u003cdiv class=\"text\">Please update your browser or device to use a current TLS version.\u003c/div>\n\u003c/div>\n\u003c/body>\n\u003c/html>}\n}\n\nwhen CLIENTSSL_HANDSHAKE {\n    # TLS 1.1 is included for compatibility; remove it when no longer needed\n    set invalid_ssl 1\n    if { [SSL::cipher version] eq \"TLSv1.2\" || [SSL::cipher version] eq \"TLSv1.1\" || [SSL::cipher version] eq \"TLSv1.3\" } {\n        set invalid_ssl 0\n    }\n    log local0.debug \"TLS version [SSL::cipher version], legacy: $invalid_ssl\"\n}\n\nwhen HTTP_REQUEST {\n    # Serve the background image to the warning page\n    if { [HTTP::uri] ends_with $static::image_uri } {\n        HTTP::respond 200 content [ifile get login_background] \"Content-Type\" \"image/gif\" \"Cache-Control\" \"max-age=86400\"\n        return\n    }\n\n    # Show the warning once per browser (cookie NotificationDone)\n    if { $invalid_ssl == 1 && ![HTTP::cookie exists NotificationDone] } {\n        HTTP::respond 200 content $static::warning_page \"Content-Type\" \"text/html\" \"Set-Cookie\" \"NotificationDone=1; Path=/; Secure; HttpOnly\"\n    }\n}\n"},{"file":"tftp_nat_listen.tcl","desc":"TFTP through NAT using the listen command (with tmsh reference)","events":"SERVER_CONNECTED","code":"# TFTP through a NAT virtual server, using the iRule \"listen\" command\n#\n# The client sends the request to the virtual server on UDP/69. The rule\n# opens a return path for the TFTP data connection, which uses a new\n# ephemeral port chosen by the server, and sends it back to the client.\n#\n# Reference configuration (tmsh, not iRule syntax, kept here for reference):\n#\n#   virtual V_TFTP_NAT_VS {\n#      destination 192.0.2.10:tftp\n#      snatpool V_TFTP_SNAT\n#      ip protocol udp\n#      pool V_TFTP_NAT_POOL\n#      rules { irule_TFTP_Server }\n#   }\n#   monitor V_TFTP_MONITOR {\n#      defaults from udp\n#   }\n#   pool V_TFTP_NAT_POOL {\n#      monitor all V_TFTP_MONITOR\n#      members 192.0.2.20:tftp 192.0.2.21:tftp\n#   }\n#\n# Events: SERVER_CONNECTED\n\nwhen SERVER_CONNECTED {\n    listen {\n        proto 17\n        timeout 60\n        bind [LINK::vlan_id] [IP::local_addr] [peer {UDP::client_port}]\n        server [peer {client_addr}] [peer {UDP::client_port}]\n        allow [IP::server_addr]\n    }\n}\n"},{"file":"http_proxy_chaining_examples.tcl","desc":"Explicit-proxy examples: chaining, URI rewrite, URL category","events":"HTTP_PROXY_REQUEST","code":"# HTTP explicit-proxy examples (proxy chaining and URI rewriting)\n#\n# These are three alternative examples. Each one defines its own\n# HTTP_PROXY_REQUEST logic, so use ONE per virtual server and do not combine\n# them. Hostnames and addresses are placeholders.\n#\n# Events: RULE_INIT, HTTP_PROXY_REQUEST, HTTP_REQUEST\n\n\n##############################################################################\n# Example 1: simple proxy chaining\n# Requests for *.internal.example.com go to an internal proxy pool directly.\n# Everything else is forwarded through the proxy chain.\n##############################################################################\nwhen HTTP_PROXY_REQUEST {\n    if { [HTTP::method] ne \"CONNECT\" && [URI::host [HTTP::uri]] ends_with \".internal.example.com\" } {\n        HTTP::proxy disable\n        pool internal_proxy_3128\n    } else {\n        HTTP::proxy enable\n    }\n}\n\n\n##############################################################################\n# Example 2: proxy chaining and URI rewriting\n# - www.google.com          -> send to the default pool (proxy chaining)\n# - www.abc.example         -> rewrite the request to another proxied URL\n# - www.def.example         -> convert to a normal (non-proxy) request\n##############################################################################\n# when HTTP_PROXY_REQUEST {\n#     log local0. \"[HTTP::method] [HTTP::uri]\"\n#     switch [string tolower [URI::host [HTTP::uri]]] {\n#         \"www.google.com\" {\n#             HTTP::proxy disable\n#         }\n#         \"www.abc.example\" {\n#             HTTP::uri http://www.google.com/\n#         }\n#         \"www.def.example\" {\n#             HTTP::uri /def.html\n#         }\n#     }\n# }\n#\n# when HTTP_REQUEST {\n#     log local0. \"[HTTP::method] [HTTP::uri]\"\n# }\n\n\n##############################################################################\n# Example 3: proxy chaining by URL category\n# Requires a Secure Web Gateway or URL Filtering subscription.\n# Matching categories or hosts bypass the default proxy chain and use the\n# \"squid\" pool with a fixed SNAT address.\n##############################################################################\n# when RULE_INIT {\n#     set static::proxy_chain_categories [list /Common/Restaurants_and_Dining]\n#     set static::proxy_chain_debug 1\n# }\n#\n# when HTTP_PROXY_REQUEST {\n#     set proxy_chain 0\n#\n#     if { $static::proxy_chain_debug } { log local0. \"URI: [HTTP::uri]\" }\n#\n#     # Category lookup: the reply looks like \"\u003curl> \u003ccategory>\"\n#     set category [getfield [CATEGORY::lookup [HTTP::uri]] \" \" 1]\n#     if { [lsearch -exact $static::proxy_chain_categories $category] >= 0 } {\n#         set proxy_chain 1\n#     }\n#\n#     # Host-based bypass for HTTP\n#     if { [URI::host [HTTP::uri]] eq \"www.example.com\" } {\n#         set proxy_chain 1\n#     }\n#\n#     if { $proxy_chain } {\n#         if { $static::proxy_chain_debug } {\n#             log local0. \"Proxy chain bypass: [HTTP::method] [HTTP::uri]\"\n#         }\n#         HTTP::proxy disable\n#         snat 192.0.2.10\n#         pool squid\n#     }\n# }\n"},{"file":"mysql_proxy_l7.tcl","desc":"Layer 7 MySQL proxy: read queries to slaves, writes to master","events":"Multiple","code":"##############################################################################\n#\n# Name:        mysql_proxy_l7.tcl\n# Author:      Ryan Corder (F5 Networks), original version\n# Description: Layer 7 full proxy for MySQL servers. It lets an application\n#              use a single database handle when a standalone MySQL server\n#              becomes a Master/Slave cluster. Read-only queries (SELECT,\n#              SHOW, SET) go to the slave pool; all other queries go to the\n#              master pool.\n#\n# Useful references:\n#     http://forge.mysql.com/wiki/MySQL_Internals_ClientServer_Protocol\n#\n# Setup:\n#     1. Create two pools: one with the master MySQL server, one with all\n#        slave servers. Adjust the arrays \"mysql_pools\" and\n#        \"mysql_pools_reverse\" in CLIENT_ACCEPTED to match the pool names.\n#     2. Create a custom OneConnect profile based on \"oneconnect\":\n#        A) Source Mask: 255.255.255.255\n#        B) Idle Timeout Override: a low value, e.g. 15 seconds\n#     3. Create a Standard virtual server on port 3306 with that OneConnect\n#        profile, SNAT Automap, this iRule under Resources, the slave pool as\n#        the default pool, and no persistence profile.\n#     4. List the allowed user names and passwords in the \"mysql_users\" array\n#        in CLIENT_ACCEPTED. Credentials are stored in the iRule, so treat\n#        this iRule as sensitive.\n#\n# Behavior modification:\n#     1. Persistence/OneConnect is per client IP and per authentication\n#        session. This is the most secure option but gives no connection\n#        pooling. To change it, edit ALL instances of \"persist uie\" (client\n#        side) and \"ONECONNECT::label\" (server side) to use another label.\n#     2. The \"Source Mask\" in the OneConnect profile controls pooling across\n#        multiple client hosts.\n#\n# Known limitations:\n#     1. Supported command packets:\n#         - 0x00 COM_QUIT     (mysql_close)\n#         - 0x01 COM_INIT_DB  (mysql_select_db)\n#         - 0x02 COM_QUERY    (mysql_real_query)\n#         - 0x0e COM_PING     (mysql_ping)\n#        Other commands are logged at WARN level and not handled.\n#     2. A client usually sends a SET query after authenticating. It is\n#        saved and replayed the first time the proxy switches pools. A SET\n#        sent later only applies to the node currently connected.\n#     3. OneConnect leaves a dangling connection to the previous node after\n#        a pool switch. This is handled with a low OneConnect idle timeout\n#        and by resetting the authenticated flag in SERVER_CLOSED. Ideally a\n#        client disconnect should be forwarded to all connected servers.\n#     4. If client and server disagree about the authentication state, the\n#        proxy closes both connections instead of recovering.\n#     5. Credentials are kept in \"mysql_users\" so the client's hash can be\n#        verified. A better design would pass the server's salt through to\n#        the client.\n#\n# Not supported yet:\n#     1. SSL connections\n#     2. Compressed protocol\n#     3. MySQL persistent connections (untested)\n#     4. Transactions: a transaction must stay on one server regardless of\n#        query type. This is planned for a future version.\n#\n##############################################################################\n\n# Uncomment for performance testing:\n# timing on\n\nwhen CLIENT_ACCEPTED {\n    # Keep these two arrays in sync\n    array set mysql_pools {\n        \"read\"  \"foss_mysql_slave_pool\"\n        \"write\" \"foss_mysql_master_pool\"\n    }\n    array set mysql_pools_reverse {\n        \"foss_mysql_slave_pool\"  \"read\"\n        \"foss_mysql_master_pool\" \"write\"\n    }\n\n    # User name -> password (see Setup step 4)\n    array set mysql_users {\n        \"root\" \"default\"\n    }\n\n    array set authenticated_state {\n        \"client\" 0\n        \"read\"   0\n        \"write\"  0\n    }\n\n    # Random salt for the client-side handshake\n    set salt [b64encode [md5 [expr { int(100000000 * rand()) }]]]\n    set client_scramble_buff1 [string range $salt 0 7]\n    set client_scramble_buff2 [string range $salt 8 19]\n    set clientside_proxied_payload \"\"\n    set clientside_proxied_payload_replayed 0\n    set clientside_set_command_payload \"\"\n    set serverside_current_pool \"read\"\n\n    # Send the server WELCOME packet to the client\n    set server_welcome_formatting \"c1A19x1i1a8x1B16c1B16x13a12x1\"\n    set server_welcome_args [list]\n    lappend server_welcome_args 10 \"BIG-IP MySQL Proxy\" 1 $client_scramble_buff1 0000110010100010 48 0000001000000000 $client_scramble_buff2\n    set server_welcome_length [string length [eval \"binary format $server_welcome_formatting $server_welcome_args\"]]\n    set server_welcome_packet \"binary format s1x1c1$server_welcome_formatting $server_welcome_length 0 $server_welcome_args\"\n\n    TCP::respond [eval $server_welcome_packet]\n    TCP::collect\n}\n\nwhen CLIENT_DATA {\n    if { $authenticated_state(client) != 1 } {\n        # Client has not authenticated yet: only the login packet is allowed\n        set clientside_payload [TCP::payload]\n        binary scan $clientside_payload c3cH2a* clientside_mysql_len clientside_mysql_num clientside_mysql_cmd clientside_mysql_arg\n\n        if { $clientside_mysql_num == 1 && $clientside_mysql_cmd eq \"8f\" } {\n            binary scan $clientside_mysql_arg @31A* from_client_user_payload\n            set from_client_user [substr $from_client_user_payload 0 \"\\000\"]\n            binary scan [findstr $from_client_user_payload \"\\000\" 3] A20A* from_client_password from_client_database\n\n            # Expected scramble: SHA1(password) XOR SHA1(salt + SHA1(SHA1(password)))\n            set from_client_hash_stage $client_scramble_buff1\n            append from_client_hash_stage $client_scramble_buff2 [sha1 [sha1 $mysql_users($from_client_user)]]\n            binary scan [sha1 $mysql_users($from_client_user)] c* from_client_xor_lhs\n            binary scan [sha1 $from_client_hash_stage] c* from_client_xor_rhs\n            set from_client_xor_buffer [list]\n            foreach l $from_client_xor_lhs r $from_client_xor_rhs {\n                lappend from_client_xor_buffer [expr { $l ^ $r }]\n            }\n            set from_client_xor_result [binary format c* $from_client_xor_buffer]\n\n            if { $from_client_xor_result eq $from_client_password } {\n                set authenticated_state(client) 1\n\n                # Send AUTH OK\n                set server_ok_formatting \"c1c1c1B16s1\"\n                set server_ok_args [list]\n                lappend server_ok_args 0 0 0 0000000000000000 0\n                set server_ok_length [string length [eval \"binary format $server_ok_formatting $server_ok_args\"]]\n                set server_ok_packet \"binary format s1x1c1$server_ok_formatting $server_ok_length 2 $server_ok_args\"\n\n                TCP::respond [eval $server_ok_packet]\n                TCP::payload replace 0 [TCP::payload length] \"\"\n                TCP::collect\n            }\n            else {\n                set authenticated_state(client) 0\n\n                # Send AUTH ERROR\n                set server_error_formatting \"c1s1a1a5A*x1\"\n                set server_error_args [list]\n                lappend server_error_args 255 1045 \"#\" \"28000\" \"Access denied for user '$from_client_user'@'BIG-IP' (using password: YES)\"\n                set server_error_length [string length [eval \"binary format $server_error_formatting $server_error_args\"]]\n                set server_error_packet \"binary format s1x1c1$server_error_formatting $server_error_length 2 $server_error_args\"\n\n                TCP::respond [eval $server_error_packet]\n                TCP::payload replace 0 [TCP::payload length] \"\"\n                TCP::close\n            }\n        }\n        else {\n            log local0.err \"BIG-IP MySQL Proxy: client sent a command before authenticating\"\n            TCP::close\n        }\n    }\n    else {\n        # Client is authenticated: route each command to the right pool\n        set clientside_payload [TCP::payload]\n        binary scan $clientside_payload c3cH2a* clientside_mysql_len clientside_mysql_num clientside_mysql_cmd clientside_mysql_arg\n\n        if { $authenticated_state($serverside_current_pool) == 1 } {\n            serverside { ONECONNECT::label update \"$serverside_current_pool-$client_scramble_buff1\" }\n        }\n\n        switch $clientside_mysql_cmd {\n            \"01\" {\n                # COM_QUIT: nothing extra to do\n            }\n            \"02\" {\n                # COM_INIT_DB: nothing extra to do\n            }\n            \"03\" {\n                # COM_QUERY: choose the pool from the statement type\n                switch -glob [string tolower $clientside_mysql_arg] {\n                    \"set*\" {\n                        # Save the SET so it can be replayed on the first pool switch\n                        set clientside_set_command_payload [TCP::payload]\n                        if { $authenticated_state($serverside_current_pool) == 1 } {\n                            persist uie \"$serverside_current_pool-$client_scramble_buff1\"\n                            ONECONNECT::select persist\n                        }\n                        else {\n                            set authenticated_state($serverside_current_pool) 0\n                            pool $mysql_pools($serverside_current_pool)\n                        }\n                    }\n                    \"show*\" {\n                        if { $authenticated_state($serverside_current_pool) == 1 } {\n                            persist uie \"$serverside_current_pool-$client_scramble_buff1\"\n                            ONECONNECT::select persist\n                        }\n                        else {\n                            set authenticated_state($serverside_current_pool) 0\n                            pool $mysql_pools($serverside_current_pool)\n                        }\n                    }\n                    \"select*\" {\n                        # Read-only: use the slave pool\n                        if { $serverside_current_pool ne \"read\" } {\n                            set serverside_current_pool \"read\"\n                            if { [LB::server addr] ne \"\" } {\n                                LB::detach\n                            }\n                        }\n                        if { $authenticated_state($serverside_current_pool) == 1 } {\n                            persist uie \"$serverside_current_pool-$client_scramble_buff1\"\n                            ONECONNECT::select persist\n                        }\n                        else {\n                            set authenticated_state($serverside_current_pool) 0\n                            pool $mysql_pools($serverside_current_pool)\n                        }\n                    }\n                    default {\n                        # Anything else (writes, DDL, ...): use the master pool\n                        if { $serverside_current_pool ne \"write\" } {\n                            set serverside_current_pool \"write\"\n                            if { [LB::server addr] ne \"\" } {\n                                LB::detach\n                            }\n                        }\n                        if { $authenticated_state($serverside_current_pool) == 1 } {\n                            persist uie \"$serverside_current_pool-$client_scramble_buff1\"\n                            ONECONNECT::select persist\n                        }\n                        else {\n                            set authenticated_state($serverside_current_pool) 0\n                            pool $mysql_pools($serverside_current_pool)\n                        }\n                    }\n                }\n            }\n            \"0e\" {\n                # COM_PING: nothing extra to do\n            }\n            default {\n                log local0.warn \"BIG-IP MySQL Proxy: client sent unhandled command: $clientside_mysql_cmd\"\n            }\n        }\n\n        if { $authenticated_state($serverside_current_pool) != 1 } {\n            # Server side not authenticated yet: hold the payload until it is\n            set clientside_proxied_payload [TCP::payload]\n            set clientside_proxied_payload_replayed 0\n            TCP::payload replace 0 [TCP::payload length] \"X\"\n            TCP::release 1\n            TCP::collect\n        }\n        else {\n            TCP::release\n            serverside { TCP::collect }\n        }\n    }\n}\n\nwhen CLIENT_CLOSED {\n    set authenticated_state(client) 0\n}\n\nwhen LB_SELECTED {\n    # Replace the placeholder byte with an empty payload until the server is authenticated\n    if { $authenticated_state($serverside_current_pool) != 1 } {\n        TCP::payload replace 0 [TCP::payload length] \"\"\n    }\n}\n\nwhen SERVER_CONNECTED {\n    if { $authenticated_state($serverside_current_pool) != 1 } {\n        TCP::collect\n    }\n}\n\nwhen SERVER_DATA {\n    if { $authenticated_state($serverside_current_pool) != 1 } {\n        # Server side handshake: WELCOME, AUTH OK, or AUTH ERROR\n        set serverside_payload [TCP::payload]\n        binary scan $serverside_payload c3cH2a* serverside_mysql_len serverside_mysql_num serverside_mysql_cmd serverside_mysql_arg\n\n        if { $serverside_mysql_num == 0 && $serverside_mysql_cmd eq \"0a\" } {\n            # WELCOME: answer with the client AUTH packet\n            binary scan [findstr $serverside_mysql_arg \"\\000\" 2] i1a8x1B16c1B16x13a12x1 welcome_thread_id welcome_scramble_buff1 welcome_capabilities welcome_language welcome_status welcome_scramble_buff2\n\n            set welcome_hash_stage $welcome_scramble_buff1\n            append welcome_hash_stage $welcome_scramble_buff2 [sha1 [sha1 $mysql_users($from_client_user)]]\n            binary scan [sha1 $mysql_users($from_client_user)] c* welcome_xor_lhs\n            binary scan [sha1 $welcome_hash_stage] c* welcome_xor_rhs\n            set welcome_xor_buffer [list]\n            foreach l $welcome_xor_lhs r $welcome_xor_rhs {\n                lappend welcome_xor_buffer [expr { $l ^ $r }]\n            }\n\n            set client_auth_formatting \"B16B16i1c1x23A*x1c1c*A*x1\"\n            set client_auth_args [list]\n            lappend client_auth_args 1000111110100010 0000001000000000 1073741824 48 $from_client_user 20 $welcome_xor_buffer $from_client_database\n            set client_auth_length [string length [eval \"binary format $client_auth_formatting $client_auth_args\"]]\n            set client_auth_packet \"binary format s1x1c1$client_auth_formatting $client_auth_length 1 $client_auth_args\"\n\n            TCP::respond [eval $client_auth_packet]\n            TCP::payload replace 0 [TCP::payload length] \"\"\n            TCP::collect\n        }\n        elseif { $serverside_mysql_num == 2 && $serverside_mysql_cmd eq \"00\" } {\n            # AUTH OK: enable connection reuse and replay the saved SET\n            set authenticated_state($serverside_current_pool) 1\n            ONECONNECT::reuse enable\n            ONECONNECT::detach enable\n\n            TCP::respond $clientside_set_command_payload\n            TCP::payload replace 0 [TCP::payload length] \"\"\n            TCP::collect\n        }\n        elseif { $serverside_mysql_num == 2 && $serverside_mysql_cmd eq \"ff\" } {\n            # AUTH ERROR\n            log local0.err \"BIG-IP MySQL Proxy: MySQL server returned AUTH ERROR\"\n            set authenticated_state($serverside_current_pool) 0\n            ONECONNECT::reuse disable\n            ONECONNECT::detach disable\n            TCP::close\n        }\n        else {\n            log local0.err \"BIG-IP MySQL Proxy: MySQL server sent unhandled packet: $serverside_mysql_len $serverside_mysql_num $serverside_mysql_cmd\"\n            ONECONNECT::reuse disable\n            ONECONNECT::detach disable\n            TCP::close\n        }\n    }\n    else {\n        # Authenticated: pass responses through to the client\n        set serverside_payload [TCP::payload]\n        binary scan $serverside_payload c3cH2a* serverside_mysql_len serverside_mysql_num serverside_mysql_cmd serverside_mysql_arg\n\n        if { $serverside_mysql_num == 0 && $serverside_mysql_cmd eq \"0a\" } {\n            # Server restarted the handshake: the connection is no longer valid\n            log local0.err \"BIG-IP MySQL Proxy: server [LB::server addr] requested re-authentication\"\n            ONECONNECT::reuse disable\n            ONECONNECT::detach disable\n            TCP::close\n        }\n        elseif { $serverside_mysql_num == 1 && $serverside_mysql_cmd eq \"00\" } {\n            # OK packet after a pool switch: replay the held client payload once\n            if { $clientside_proxied_payload ne $clientside_set_command_payload } {\n                if { $clientside_proxied_payload_replayed != 1 } {\n                    set clientside_proxied_payload_replayed 1\n                    TCP::respond $clientside_proxied_payload\n                    TCP::payload replace 0 [TCP::payload length] \"\"\n                    TCP::collect\n                }\n                else {\n                    TCP::release\n                    clientside { TCP::collect }\n                }\n            }\n            else {\n                TCP::release\n                clientside { TCP::collect }\n            }\n        }\n        elseif { $serverside_mysql_num == 1 && $serverside_mysql_cmd eq \"ff\" } {\n            log local0.err \"BIG-IP MySQL Proxy: MySQL server returned ERROR packet: $serverside_mysql_len $serverside_mysql_num $serverside_mysql_cmd\"\n            ONECONNECT::reuse disable\n            ONECONNECT::detach disable\n            TCP::close\n        }\n        else {\n            TCP::release\n            clientside { TCP::collect }\n        }\n    }\n}\n\nwhen SERVER_CLOSED {\n    # The server side closed: mark that pool as not authenticated\n    set authenticated_state($mysql_pools_reverse([LB::server pool])) 0\n}\n"},{"file":"apm_activesync_session_handling.tcl","desc":"APM session handling for Exchange ActiveSync","events":"Multiple","code":"# APM + Exchange ActiveSync: session handling for clients without a browser session\n#\n# ActiveSync clients (phones, mail apps) do not keep a browser session.\n# This rule builds a stable key from the client certificate serial, the User-Agent\n# and the source IP, and uses it to find an existing APM session. If a session\n# exists, its MRHSession cookie is inserted. If not, the request is marked\n# \"clientless-mode\" so the server knows no APM session is present.\n#\n# Requests without a client certificate on the ActiveSync path trigger a\n# certificate request (SSL::renegotiate).\n#\n# Expects an APM access policy on the virtual server.\n# Events: CLIENTSSL_CLIENTCERT, HTTP_REQUEST, ACCESS_SESSION_STARTED, ACCESS_POLICY_COMPLETED\n\nwhen CLIENTSSL_CLIENTCERT {\n    set the_cert [SSL::cert 0]\n}\n\nwhen HTTP_REQUEST {\n    if { [HTTP::uri] starts_with \"/Microsoft-Server-ActiveSync/\" } {\n        # ActiveSync endpoint: require a client certificate if none was presented\n        if { [SSL::cert count] == 0 } {\n            SSL::cert mode require\n            SSL::renegotiate\n        }\n    } else {\n        set the_cert [SSL::cert 0]\n        set sn [X509::serial_number $the_cert]\n\n        set user_agent [HTTP::header User-Agent]\n        set src_ip     [IP::remote_addr]\n\n        # Stable per-device key: MD5 of serial + User-Agent + source IP\n        binary scan [md5 \"$sn$user_agent$src_ip\"] H* user_hash\n        set user_key $user_hash\n\n        set activesync_username [URI::query [HTTP::uri] User]\n        set device_id           [URI::query [HTTP::uri] DeviceID]\n        log local0.info \"ActiveSync request: user=$activesync_username device=$device_id src=$src_ip key=$user_key\"\n\n        set apm_sid_list [ACCESS::user getsid $user_key]\n        set insert_clientless 1\n\n        if { [llength $apm_sid_list] != 0 } {\n            set apm_cookie [ACCESS::user getkey [lindex $apm_sid_list 0]]\n            if { $apm_cookie ne \"\" } {\n                # Existing APM session: pass its cookie to the APM access policy\n                if { [HTTP::cookie exists MRHSession] } {\n                    HTTP::cookie remove MRHSession\n                }\n                HTTP::cookie insert name MRHSession value $apm_cookie\n                set insert_clientless 0\n            }\n        }\n\n        if { $insert_clientless } {\n            HTTP::header insert \"clientless-mode\" 1\n        }\n    }\n}\n\nwhen ACCESS_SESSION_STARTED {\n    if { [info exists user_key] } {\n        ACCESS::session data set \"session.user.uuid\" $user_key\n        ACCESS::session data set \"session.user.activesync\" 1\n    }\n}\n\nwhen ACCESS_POLICY_COMPLETED {\n    if { ![info exists user_key] } {\n        return\n    }\n\n    switch [ACCESS::policy result] {\n        \"allow\" {\n            # Nothing to do\n        }\n        \"deny\" {\n            ACCESS::respond 401 content \"\u003chtml>\u003ctitle>Authentication Failure\u003c/title>\u003cbody>Error: Authentication Failure\u003c/body>\u003c/html>\" Connection Close\n            ACCESS::session remove\n        }\n        default {\n            ACCESS::respond 503 content \"\u003chtml>\u003ctitle>Service is not available\u003c/title>\u003cbody>Error: Service is not available\u003c/body>\u003c/html>\" Connection Close\n            ACCESS::session remove\n        }\n    }\n    unset user_key\n}\n"},{"file":"apm_policy_result_handler.tcl","desc":"APM policy result handler and LDAP/AD expression examples","events":"ACCESS_POLICY_COMPLETED","code":"# APM policy result handler, with LDAP/AD check examples\n#\n# Part 1 is an iRule for ACCESS_POLICY_COMPLETED. Part 2 lists the APM\n# expression examples used in the access policy (paste them into the\n# expression fields of the Visual Policy Editor, not into the iRule).\n#\n# Events: ACCESS_POLICY_COMPLETED\n\n# --- Part 1: iRule ----------------------------------------------------------\n\nwhen ACCESS_POLICY_COMPLETED {\n    switch [ACCESS::policy result] {\n        \"allow\" {\n            # Nothing to do\n        }\n        \"redirect\" {\n            ACCESS::respond 403\n        }\n        \"deny\" {\n            ACCESS::respond 401 content \"\u003chtml>\u003cbody>Error: Authentication failed\u003c/body>\u003c/html>\" Connection Close\n        }\n    }\n}\n\n# --- Part 2: APM expression examples (not iRule syntax) ---------------------\n#\n# Allow login only while the bad-password counter is below 3:\n#   expr { [mcget {session.ldap.last.attr.badPwdCount}] \u003c \"3\" }\n#\n# Require membership of an LDAP group (memberOf):\n#   expr { [mcget {session.ldap.last.attr.memberOf}] contains \"OU=\u003cgroup>,OU=\u003cunit>,DC=example,DC=com\" }\n#\n# Require membership via AD primary group and memberOf:\n#   expr { [mcget {session.ad.last.attr.primaryGroupID}] == 100 && [mcget {session.ad.last.attr.memberOf}] contains \"CN=\u003cgroup>,OU=\u003cunit>,DC=example,DC=com\" }\n#\n# Combining two checks:\n#   expr { [mcget {session.ldap.last.attr.badPwdCount}] \u003c \"3\" } AND expr { [mcget {session.ldap.last.attr.memberOf}] contains \"OU=\u003cgroup>,DC=example,DC=com\" }\n"},{"file":"exchange_hybrid_access.tcl","desc":"Exchange hybrid: allowlist clients, route EWS and Autodiscover","events":"HTTP_REQUEST, HTTP_REQUEST_RELEASE","code":"# Exchange hybrid access: allow only listed client networks to reach the\n# EWS and Autodiscover endpoints, and send their traffic to the right pool.\n#\n# Traffic from clients not in \"hybrid_allowed_clients\" is dropped.\n# For allowed clients, the APM check is disabled for the two endpoints\n# (ACCESS::disable). The path is temporarily renamed so the request matches\n# the pool, then restored in HTTP_REQUEST_RELEASE.\n#\n# Data group:  hybrid_allowed_clients  (type: address)\n# Pools:       /Common/EXCH.app/EXCH_ews_pool, /Common/EXCH.app/EXCH_ad_pool\n#\n# Events:      HTTP_REQUEST, HTTP_REQUEST_RELEASE\n\npriority 1\n\nwhen HTTP_REQUEST {\n    set is_disabled 0\n\n    if { [class exists hybrid_allowed_clients] && [class match [IP::client_addr] equals hybrid_allowed_clients] } {\n        switch -glob [string tolower [HTTP::path]] {\n            \"/ews/mrsproxy.svc\" -\n            \"/ews/exchange.asmx/wssecurity\" {\n                set is_disabled 1\n                set path [HTTP::path]\n                ACCESS::disable\n                HTTP::path _disable-$path\n                pool /Common/EXCH.app/EXCH_ews_pool\n                log local0.info \"EWS hybrid access allowed: client [IP::client_addr] host [HTTP::host]\"\n            }\n            \"/autodiscover/autodiscover.svc/wssecurity\" -\n            \"/autodiscover/autodiscover.svc\" {\n                set is_disabled 1\n                set path [HTTP::path]\n                ACCESS::disable\n                HTTP::path _disable-$path\n                pool /Common/EXCH.app/EXCH_ad_pool\n                log local0.info \"Autodiscover hybrid access allowed: client [IP::client_addr] host [HTTP::host]\"\n            }\n        }\n    } else {\n        drop\n        log local0.warning \"Hybrid access denied: client [IP::client_addr] host [HTTP::host] uri [HTTP::uri]\"\n    }\n}\n\nwhen HTTP_REQUEST_RELEASE {\n    # Restore the original path after the request has been routed\n    if { $is_disabled == 1 && [info exists path] } {\n        HTTP::path $path\n    }\n    catch { unset is_disabled }\n    catch { unset path }\n}\n"},{"file":"demo_random_xff.tcl","desc":"Demo: random X-Forwarded-For per connection","events":"CLIENT_ACCEPTED, HTTP_REQUEST","code":"# DEMO: add a random X-Forwarded-For header to each request\n#\n# Useful for demos and lab tests (for example, to show source-based logic in\n# an analytics or security product). Not for production traffic.\n#\n# Events: CLIENT_ACCEPTED, HTTP_REQUEST\n\nwhen CLIENT_ACCEPTED {\n    # One random address per connection, range 1.1.1.1 to 254.254.254.254\n    set xff [format \"%d.%d.%d.%d\" \\\n        [expr {int(rand() * 254) + 1}] \\\n        [expr {int(rand() * 254) + 1}] \\\n        [expr {int(rand() * 254) + 1}] \\\n        [expr {int(rand() * 254) + 1}]]\n}\n\nwhen HTTP_REQUEST {\n    HTTP::header insert X-Forwarded-For $xff\n}\n"},{"file":"demo_random_snat_user_agent.tcl","desc":"Demo: random SNAT and User-Agent","events":"CLIENT_ACCEPTED, HTTP_REQUEST","code":"# DEMO: random SNAT address per connection and random User-Agent per request\n#\n# - Each connection gets a random SNAT address and is sent to the virtual\n#   server \"avr_vs2\" (for example, to generate varied traffic for AVR reports).\n# - Each request gets a random User-Agent from the data group \"random_agents\".\n#   The random index uses the size of that data group, so adding or removing\n#   entries needs no code change.\n#\n# Data group:  random_agents  (type: string, value = User-Agent string)\n#\n# Events:      CLIENT_ACCEPTED, HTTP_REQUEST\n\nwhen CLIENT_ACCEPTED {\n    snat [format \"%d.%d.%d.%d\" \\\n        [expr {int(rand() * 255)}] \\\n        [expr {int(rand() * 255)}] \\\n        [expr {int(rand() * 255)}] \\\n        [expr {int(rand() * 254) + 1}]]\n\n    virtual avr_vs2\n}\n\nwhen HTTP_REQUEST {\n    set agent_count [class size random_agents]\n    if { $agent_count > 0 } {\n        set my_index [expr {int(rand() * $agent_count)}]\n        HTTP::header replace User-Agent [class element -value $my_index random_agents]\n    }\n}\n"}];
+</script>
+<script>
+/* ===================== CORE: tokenizer + static checker (no DOM) ===================== */
+
+const KNOWN_EVENTS = new Set([
+  'RULE_INIT', 'RULE_EXIT', 'FLOW_INIT', 'FLOW_EXIT',
+  'CLIENT_ACCEPTED', 'CLIENT_CLOSED', 'CLIENT_DATA',
+  'SERVER_CONNECTED', 'SERVER_CLOSED', 'SERVER_DATA',
+  'CLIENTSSL_CLIENTCERT', 'CLIENTSSL_DATA', 'CLIENTSSL_HANDSHAKE', 'CLIENTSSL_SERVERHELLO_SEND',
+  'SERVERSSL_DATA', 'SERVERSSL_HANDSHAKE', 'SERVERSSL_SERVERCERT',
+  'HTTP_REQUEST', 'HTTP_REQUEST_DATA', 'HTTP_REQUEST_RELEASE', 'HTTP_REQUEST_SEND',
+  'HTTP_RESPONSE', 'HTTP_RESPONSE_DATA', 'HTTP_RESPONSE_RELEASE', 'HTTP_RESPONSE_CONTINUE',
+  'HTTP_PROXY_REQUEST', 'HTTP_PROXY_RESPONSE', 'HTTP_CLASS_SELECTED', 'HTTP_CLASS_FAILED',
+  'LB_SELECTED', 'LB_FAILED', 'LB_QUEUED',
+  'STREAM_MATCHED', 'PERSIST_DOWN',
+  'ACCESS_ACL_ALLOWED', 'ACCESS_ACL_DENIED', 'ACCESS_POLICY_COMPLETED',
+  'ACCESS_SESSION_STARTED', 'ACCESS_SESSION_CLOSED',
+  'DNS_REQUEST', 'DNS_RESPONSE', 'SIP_REQUEST', 'SIP_RESPONSE'
+]);
+
+// Subcommands checked for the namespaces listed here (unknown ones are only "info", never errors)
+const SUBCOMMANDS = {
+  HTTP: ('header uri query path host method status version cookie payload redirect respond retry close ' +
+         'disable enable collect release passthru password username sanitize tag proxy explicit auth cache ' +
+         'compress has is_redirect').split(' '),
+  TCP: 'close collect release local remote payload respond write options notify timeout mss client_port local_port remote_port server_port'.split(' '),
+  IP: 'client_addr remote_addr local_addr server_addr protocol ttl tos idle_timeout addr'.split(' '),
+  LB: 'server reselect failed down status mode detach'.split(' '),
+  STREAM: 'expression enable disable replace matchend'.split(' '),
+  SSL: 'cert key cipher version sni extensions verify handshake profile renegotiate'.split(' ')
+};
+SUBCOMMANDS.CLIENTSSL = SUBCOMMANDS.SSL;
+SUBCOMMANDS.SERVERSSL = SUBCOMMANDS.SSL;
+
+// Tcl built-ins and common iRule commands (used to flag likely typos at the start of a line)
+const KNOWN_CMDS = new Set((
+  'after append apply array binary break catch cd chan clock close concat continue dict else elseif ' +
+  'encoding eof error eval exec exit expr fconfigure file flush for foreach format gets glob global if ' +
+  'incr info interp join lappend lassign lindex linsert list llength lmap lrange lreplace lreverse lsearch ' +
+  'lsort namespace open package parray pid proc puts pwd read regexp regsub rename return scan seek set ' +
+  'split string subst switch then throw time trace try unset update uplevel upvar variable vwait while ' +
+  'source default yield coroutine ' +
+  'accept active b64decode b64encode bytes call class clientside cookie crc32 decode_uri discard drop ' +
+  'encode_uri findclass findstr forward getfield htons log matchclass md5 node nodes ntohs persist pool ' +
+  'priority rate-class listen reject serverside session sha1 sha256 snat snatpool standby substr table virtual'
+).split(/\s+/));
+
+// Keywords for syntax colouring
+const TOK_KW = new Set((
+  'when if elseif else then switch default foreach for while return break continue proc set expr catch ' +
+  'error incr after array append lappend unset global variable upvar eval priority throw try list string ' +
+  'log table class persist pool virtual drop discard accept reject call snat node active standby'
+).split(/\s+/));
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* ---------- Tokenizer for syntax colouring. Concatenated tokens always equal the input. ---------- */
+function tokenize(src) {
+  const out = [];
+  const n = src.length;
+  const RE_WORD = /[^\s{}\[\]";$]+/y;
+  const RE_VAR = /\$(?:\{[^}\n]*\}|(?:::)?[A-Za-z_]\w*(?:::\w+)*)/y;
+  let i = 0, depth = 0, cmdStart = true, prev = '';
+  while (i < n) {
+    const c = src[i];
+    if (c === ' ' || c === '\t' || c === '\r' || c === '\n') {
+      let j = i;
+      while (j < n && /[ \t\r\n]/.test(src[j])) j++;
+      const seg = src.slice(i, j);
+      if (seg.indexOf('\n') >= 0) { cmdStart = true; prev = ''; }
+      out.push(['ws', seg]); i = j; continue;
+    }
+    if (c === '#' && cmdStart) {
+      let j = src.indexOf('\n', i); if (j < 0) j = n;
+      out.push(['c', src.slice(i, j)]); i = j; continue;
+    }
+    if (c === '"') {
+      let j = i + 1;
+      while (j < n && src[j] !== '"') { if (src[j] === '\\') j++; j++; }
+      j = Math.min(n, j + 1);
+      out.push(['s', src.slice(i, j)]); i = j; cmdStart = false; prev = ''; continue;
+    }
+    if (c === '{' || c === '[') {
+      depth++; out.push(['b' + (depth % 3), c]); i++; cmdStart = true; prev = ''; continue;
+    }
+    if (c === '}' || c === ']') {
+      out.push(['b' + (depth % 3), c]); depth = Math.max(0, depth - 1); i++; cmdStart = false; prev = ''; continue;
+    }
+    if (c === ';') { out.push(['p', c]); i++; cmdStart = true; prev = ''; continue; }
+    if (c === '$') {
+      RE_VAR.lastIndex = i;
+      const m = RE_VAR.exec(src);
+      if (m) { out.push(['v', m[0]]); i += m[0].length; }
+      else { out.push(['w', c]); i++; }
+      cmdStart = false; prev = ''; continue;
+    }
+    RE_WORD.lastIndex = i;
+    const m = RE_WORD.exec(src);
+    const w = m ? m[0] : c;
+    i += w.length;
+    let type = 'w';
+    if (prev === 'when' && /^[A-Z][A-Z0-9_]*$/.test(w)) type = 'e';
+    else if (prev === 'priority' && /^\d+$/.test(w)) type = 'num';
+    else if (/^-?\d+(\.\d+)?$/.test(w)) type = 'num';
+    else if (w.indexOf('::') >= 0) type = 'n';
+    else if (TOK_KW.has(w)) type = 'k';
+    out.push([type, w]);
+    prev = w; cmdStart = false;
+  }
+  return out;
+}
+
+/* ---------- Static checker ---------- */
+function analyze(src) {
+  const diags = [], blocks = [], procs = new Set();
+
+  const starts = [0];
+  for (let k = 0; k < src.length; k++) if (src.charCodeAt(k) === 10) starts.push(k + 1);
+  const lineOf = pos => {
+    let lo = 0, hi = starts.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= pos) lo = mid; else hi = mid - 1; }
+    return lo + 1;
+  };
+  const add = (sev, code, line, msg) => diags.push({ sev, code, line, msg });
+  const noComments = s => s.split('\n').filter(l => !/^\s*#/.test(l)).join(' ').trim();
+
+  // A top-level statement that is not a when/proc block (brace-less)
+  const checkTop = (a, b) => {
+    const raw = src.slice(a, b);
+    const st = noComments(raw);
+    if (st && !/^(when|proc)\b/.test(st)) {
+      const first = a + Math.max(0, raw.search(/\S/));
+      add('warning', 'W-TOPLEVEL', lineOf(first),
+        `"${st.split(/\s+/)[0]}" is outside any event; the top level should contain only when and proc blocks`);
+    }
+  };
+
+  // Top-level statement that carries brace blocks: header + last block is the body
+  let stmt = { header: '', blocks: [] };
+  let stmtStart = 0;
+  const finishStmt = endPos => {
+    if (!stmt.blocks.length) return;
+    const h = stmt.header;
+    const b = stmt.blocks[stmt.blocks.length - 1];
+    const closePos = b.closePos == null ? endPos : b.closePos;
+    const blk = { type: 'other', pos: b.pos, line: b.line, closePos, endLine: lineOf(closePos), event: null, priority: null, name: null, header: h };
+    if (/^when\b/.test(h)) {
+      const m = /^when\s+(\S+)(?:\s+priority\s+(\S+))?$/.exec(h);
+      if (!m) {
+        add('error', 'E-WHEN', b.line, `Malformed when header "${h}". Expected: when EVENT [priority N] {`);
+      } else {
+        blk.type = 'when'; blk.event = m[1]; blk.priority = m[2] == null ? null : m[2];
+        if (m[2] !== undefined && !/^\d+$/.test(m[2]))
+          add('error', 'E-WHEN', b.line, `Priority must be a number, found "${m[2]}"`);
+        if (!KNOWN_EVENTS.has(m[1])) {
+          const up = m[1].toUpperCase();
+          if (KNOWN_EVENTS.has(up)) add('warning', 'W-EVENT', b.line, `Event names are case-sensitive: use ${up}`);
+          else add('warning', 'W-EVENT', b.line, `Unknown event "${m[1]}" (not in the built-in list; check the spelling and your TMOS version)`);
+        }
+      }
+    } else if (/^proc\s/.test(h)) {
+      const pm = /^proc\s+(\S+)/.exec(h);
+      blk.type = 'proc'; blk.name = pm ? pm[1] : '?';
+      procs.add(blk.name);
+    } else {
+      add('warning', 'W-TOPLEVEL', b.line,
+        h ? `"${h.split(/\s+/)[0]}" block outside any event; the top level should contain only when and proc blocks`
+          :'Brace block outside any event; the top level should contain only when and proc blocks');
+    }
+    blocks.push(blk);
+  };
+
+  const stack = [];
+  const n = src.length;
+  let i = 0, cmdStart = true, wordStart = true;
+
+  while (i < n) {
+    const c = src[i];
+    const top = stack.length ? stack[stack.length - 1] : null;
+
+    // inside "..."
+    if (top && top.ch === '"') {
+      if (c === '\\') { i += 2; continue; }
+      if (c === '"') { stack.pop(); cmdStart = false; wordStart = false; }
+      else if (c === '[') { stack.push({ ch: '[', pos: i }); cmdStart = true; wordStart = true; }
+      i++; continue;
+    }
+    if (c === '\\') { i += 2; cmdStart = false; wordStart = false; continue; }
+    if (c === '#' && cmdStart) { const e = src.indexOf('\n', i); i = e < 0 ? n : e; continue; }
+    if (c === '\n' || c === ';') {
+      cmdStart = true; wordStart = true;
+      if (!stack.length) {
+        if (stmt.blocks.length) finishStmt(i);
+        else checkTop(stmtStart, i);
+        stmt = { header: '', blocks: [] };
+        stmtStart = i + 1;
+      }
+      i++; continue;
+    }
+    if (c === ' ' || c === '\t' || c === '\r') { wordStart = true; i++; continue; }
+    if (c === '$' && src[i + 1] === '{') {
+      const e = src.indexOf('}', i + 2); i = e < 0 ? n : e + 1;
+      cmdStart = false; wordStart = false; continue;
+    }
+    if (c === '"') {
+      if (wordStart) stack.push({ ch: '"', pos: i });
+      cmdStart = false; wordStart = false; i++; continue;
+    }
+    if (c === '{') {
+      if (!stack.length) {
+        if (!stmt.blocks.length) stmt.header = noComments(src.slice(stmtStart, i));
+        stmt.blocks.push({ pos: i, line: lineOf(i), closePos: null });
+      }
+      stack.push({ ch: '{', pos: i });
+      cmdStart = true; wordStart = true; i++; continue;
+    }
+    if (c === '}') {
+      if (!stack.length) {
+        add('error', 'E-BRACE', lineOf(i), "Unexpected '}' with no matching '{'");
+      } else if (stack[stack.length - 1].ch !== '{') {
+        const t = stack[stack.length - 1];
+        add('error', 'E-BRACE', lineOf(i), `'}' found while '${t.ch}' from line ${lineOf(t.pos)} is still open`);
+      } else {
+        stack.pop();
+        if (!stack.length && stmt.blocks.length) stmt.blocks[stmt.blocks.length - 1].closePos = i;
+      }
+      cmdStart = false; wordStart = false; i++; continue;
+    }
+    if (c === '[') { stack.push({ ch: '[', pos: i }); cmdStart = true; wordStart = true; i++; continue; }
+    if (c === ']') {
+      if (top && top.ch === '[') stack.pop();
+      else if (!top) add('error', 'E-BRACKET', lineOf(i), "Unexpected ']' with no matching '['");
+      cmdStart = false; wordStart = false; i++; continue;
+    }
+    cmdStart = false; wordStart = false; i++;
+  }
+
+  // End of file
+  for (const t of stack) {
+    if (t.ch === '{') add('error', 'E-BRACE', lineOf(t.pos), "Unclosed '{' (missing closing brace)");
+    else if (t.ch === '[') add('error', 'E-BRACKET', lineOf(t.pos), "Unclosed '[' (missing closing bracket)");
+    else add('error', 'E-QUOTE', lineOf(t.pos), 'Unclosed double quote "');
+  }
+  if (!stack.length) {
+    if (stmt.blocks.length) finishStmt(n);
+    else checkTop(stmtStart, n);
+  } else if (stmt.blocks.length) {
+    finishStmt(n);
+  }
+
+  // Event-body checks
+  const NS_RE = /\b(HTTP|CLIENTSSL|SERVERSSL|SSL|TCP|IP|LB|STREAM|ACCESS|PERSIST)::([A-Za-z_][\w-]*)/g;
+  for (const b of blocks) {
+    if (b.type === 'other') continue;
+    const lines = src.slice(b.pos + 1, b.closePos == null ? n : b.closePos).split('\n');
+    for (let k = 0; k < lines.length; k++) {
+      const raw = lines[k], t = raw.trim(), ln = b.line + k;
+      if (!t || t[0] === '#') continue;
+
+      for (const m of raw.matchAll(NS_RE)) {
+        const ns = m[1], sub = m[2];
+        if (b.type === 'when') {
+          const ev = b.event;
+          if (ns === 'HTTP' && !ev.startsWith('HTTP_'))
+            add('warning', 'W-CONTEXT', ln, `HTTP::${sub} only works in HTTP_* events, but it is used in ${ev}`);
+          if (ns === 'CLIENTSSL' && !ev.startsWith('CLIENTSSL_'))
+            add('warning', 'W-CONTEXT', ln, `CLIENTSSL::${sub} only works in CLIENTSSL_* events, but it is used in ${ev}`);
+          if (ns === 'SERVERSSL' && !ev.startsWith('SERVERSSL_'))
+            add('warning', 'W-CONTEXT', ln, `SERVERSSL::${sub} only works in SERVERSSL_* events, but it is used in ${ev}`);
+        }
+        if (SUBCOMMANDS[ns] && !SUBCOMMANDS[ns].includes(sub))
+          add('info', 'I-SUBCMD', ln, `${ns}::${sub} is not in the built-in subcommand list; check the spelling`);
+      }
+
+      if (/\bHTTP::(redirect|respond)\b/.test(raw) && !/\breturn\b/.test(raw)) {
+        let j = k + 1;
+        while (j < lines.length && (!lines[j].trim() || lines[j].trim()[0] === '#')) j++;
+        const nxt = j < lines.length ? lines[j].trim() : '';
+        if (!/^(return\b|\}|else\b|elseif\b)/.test(nxt) && !/\breturn\b/.test(nxt))
+          add('info', 'I-RETURN', ln, 'HTTP::redirect / HTTP::respond is usually followed by "return"; later commands still run otherwise');
+      }
+
+      // only check statement starts: the previous code line must end a command
+      let p = k - 1;
+      while (p >= 0 && (!lines[p].trim() || lines[p].trim()[0] === '#')) p--;
+      const prevLine = p >= 0 ? lines[p].trim() : '{';
+      const atStart = /[{};]$/.test(prevLine) && !/\\$/.test(prevLine);
+      if (atStart) {
+        const mm = /^([A-Za-z_][\w-]*)(?![\w:-])/.exec(t);
+        if (mm) {
+          const w = mm[1];
+          if (!KNOWN_CMDS.has(w) && !procs.has(w) && !KNOWN_EVENTS.has(w))
+            add('info', 'I-CMD', ln, `Unknown command "${w}": not a built-in Tcl or iRule command, and no proc with that name in this file`);
+        }
+      }
+    }
+  }
+
+  // Duplicate events
+  const seen = new Map();
+  for (const b of blocks) if (b.type === 'when') {
+    if (!seen.has(b.event)) seen.set(b.event, []);
+    seen.get(b.event).push(b);
+  }
+  for (const [ev, arr] of seen) {
+    if (arr.length < 2) continue;
+    const pr = arr.map(b => b.priority == null ? '0' : b.priority);
+    const dup = new Set(pr).size < pr.length;
+    add(dup ? 'warning' : 'info', dup ? 'W-DUP-EVENT' : 'I-DUP-EVENT', arr[1].line,
+      `Event ${ev} is defined ${arr.length} times ` + (dup
+        ? 'with the same priority, which can conflict'
+        : 'with different priorities (valid when intended)'));
+  }
+
+  if (src.trim() && !blocks.some(b => b.type === 'when'))
+    add('info', 'I-NOEVENT', 1, 'No when blocks found: an iRule needs at least one event');
+
+  const RANK = { error: 0, warning: 1, info: 2 };
+  diags.sort((a, b) => a.line - b.line || RANK[a.sev] - RANK[b.sev]);
+  return { diags, blocks, procs: [...procs] };
+}
+
+</script>
+<script>
+/* ===================== UI ===================== */
+const $ = id => document.getElementById(id);
+const ed = $('src'), hl = $('hl'), gut = $('gutter'), scroller = $('scroller'), codeBox = $('code');
+const LH = 20; // line height in px, must match the CSS
+const SEV_RANK = { error: 3, warning: 2, info: 1 };
+const SEV_LABEL = { error: 'Error', warning: 'Warning', info: 'Info' };
+const DRAFT_KEY = 'irule-editor:draft';
+const TEMPLATE = '# iRule: untitled\n# Purpose: describe what this rule does.\nwhen HTTP_REQUEST {\n    # your logic here\n}\n';
+
+const S = { name: 'untitled.tcl', baseline: null, analysis: { diags: [], blocks: [], procs: [] },
+            mode: 'edit', tab: 'ex', query: '', timer: null, saveTimer: null, cur: { line: 1, col: 1 } };
+
+/* ---------- document handling ---------- */
+function isModified() { return ed.value !== S.baseline; }
+
+function setDoc(text, name, isBaseline) {
+  ed.value = text.replace(/\r\n?/g, '\n');
+  S.name = name;
+  S.baseline = isBaseline ? ed.value : null;
+  scroller.scrollTop = 0; scroller.scrollLeft = 0;
+  refresh(true);
+}
+
+function confirmDiscard() {
+  return !isModified() || confirm('Discard unsaved changes?');
+}
+
+function refresh(runFullCheck) {
+  hl.innerHTML = highlightHTML(ed.value) + '\n';
+  sizeCode();
+  renderGutter();
+  updateTitle();
+  if (runFullCheck) runCheck(); else scheduleCheck();
+  saveDraftSoon();
+}
+
+function highlightHTML(src) {
+  let out = '';
+  for (const [t, s] of tokenize(src)) {
+    out += (t === 'ws' || t === 'w') ? esc(s) : '<span class="t-' + t + '">' + esc(s) + '</span>';
+  }
+  return out;
+}
+
+function sizeCode() {
+  const lines = ed.value.split('\n');
+  let longest = 0;
+  for (const l of lines) { const len = l.replace(/\t/g, '    ').length; if (len > longest) longest = len; }
+  codeBox.style.minWidth = (longest + 6) + 'ch';
+  codeBox.style.height = (lines.length * LH + 16) + 'px';
+}
+
+function updateTitle() {
+  const mod = isModified();
+  $('fname').textContent = S.name + (mod ? ' •' : '');
+  document.title = (mod ? '• ' : '') + S.name + ' – iRule Editor';
+}
+
+function toast(msg) {
+  const hint = $('hint');
+  hint.dataset.default = hint.dataset.default || hint.textContent;
+  hint.textContent = msg;
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => { hint.textContent = hint.dataset.default; }, 2200);
+}
+
+/* ---------- checking ---------- */
+function scheduleCheck() {
+  clearTimeout(S.timer);
+  S.timer = setTimeout(() => { if ($('autoCheck').checked) runCheck(); }, 250);
+}
+
+function runCheck() {
+  S.analysis = analyze(ed.value);
+  renderGutter();
+  renderDiags();
+  renderList();
+  updateStatus();
+}
+
+function renderGutter() {
+  const count = ed.value.split('\n').length;
+  const sev = {};
+  for (const d of S.analysis.diags) {
+    if (!sev[d.line] || SEV_RANK[sev[d.line]] < SEV_RANK[d.sev]) sev[d.line] = d.sev;
+  }
+  let h = '';
+  for (let k = 1; k <= count; k++) {
+    h += '<div class="ln' + (sev[k] ? ' m-' + sev[k] : '') + '" data-line="' + k + '">' + k + '</div>';
+  }
+  gut.innerHTML = h;
+}
+
+function renderDiags() {
+  const ds = S.analysis.diags;
+  const c = { error: 0, warning: 0, info: 0 };
+  ds.forEach(d => c[d.sev]++);
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  $('counts').innerHTML =
+    '<span class="cnt error">' + plural(c.error, 'error') + '</span>' +
+    '<span class="cnt warning">' + plural(c.warning, 'warning') + '</span>' +
+    '<span class="cnt info">' + c.info + ' info</span>';
+  const ul = $('diags');
+  if (!ds.length) { ul.innerHTML = '<li class="ok">No problems found by the static checks.</li>'; return; }
+  ul.innerHTML = ds.map(d =>
+    '<li class="' + d.sev + '" data-line="' + d.line + '">' +
+    '<div class="dl">Line ' + d.line + ' · ' + SEV_LABEL[d.sev] + ' · <span class="dc">' + esc(d.code) + '</span></div>' +
+    '<div class="dm">' + esc(d.msg) + '</div></li>').join('');
+}
+
+function updateStatus() {
+  const a = S.analysis;
+  const e = a.diags.filter(d => d.sev === 'error').length;
+  const w = a.diags.filter(d => d.sev === 'warning').length;
+  const i = a.diags.length - e - w;
+  const events = a.blocks.filter(b => b.type === 'when').length;
+  $('pos').textContent = 'Ln ' + S.cur.line + ', Col ' + S.cur.col;
+  $('stats').textContent = ed.value.split('\n').length + ' lines · ' + events + ' event(s)';
+  const sum = $('sum');
+  sum.textContent = e ? e + ' error(s): fix before deploying' : 'No syntax errors detected';
+  sum.className = e ? 'bad' : 'good';
+  $('counts2').textContent = '✖ ' + e + '  ⚠ ' + w + '  ℹ ' + i;
+}
+
+/* ---------- navigation ---------- */
+function goToLine(line) {
+  const lines = ed.value.split('\n');
+  const l = Math.min(Math.max(1, line), lines.length);
+  let pos = 0;
+  for (let k = 0; k < l - 1; k++) pos += lines[k].length + 1;
+  const end = pos + lines[l - 1].length;
+  if (S.mode === 'edit') { ed.focus(); ed.setSelectionRange(pos, end); }
+  scroller.scrollTop = Math.max(0, (l - 1) * LH + 8 - scroller.clientHeight / 3);
+  updateCursor();
+  const el = gut.children[l - 1];
+  if (el) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 900); }
+}
+
+function updateCursor() {
+  const before = ed.value.slice(0, ed.selectionStart).split('\n');
+  S.cur = { line: before.length, col: before[before.length - 1].length + 1 };
+  updateStatus();
+}
+
+function setMode(m) {
+  S.mode = m;
+  document.body.classList.toggle('view', m === 'view');
+  $('modeEdit').classList.toggle('on', m === 'edit');
+  $('modeView').classList.toggle('on', m === 'view');
+  if (m === 'edit') ed.focus();
+}
+
+/* ---------- side panel: examples / outline ---------- */
+function renderList() {
+  const list = $('list');
+  if (S.tab === 'ex') {
+    const q = S.query.toLowerCase();
+    const items = EXAMPLES.map((x, i) => ({ x, i }))
+      .filter(({ x }) => !q || (x.file + ' ' + x.desc + ' ' + x.events).toLowerCase().includes(q));
+    list.innerHTML = items.length
+      ? items.map(({ x, i }) =>
+          '<div class="item' + (x.file === S.name ? ' active' : '') + '" data-i="' + i + '">' +
+          '<div class="n">' + esc(x.file) + '</div>' +
+          '<div class="d">' + esc(x.desc) + '</div>' +
+          '<div class="e">' + esc(x.events) + '</div></div>').join('')
+      : '<div class="item d">No matching examples.</div>';
+  } else {
+    const bl = S.analysis.blocks.filter(b => b.type !== 'other');
+    list.innerHTML = bl.length
+      ? bl.map(b => {
+          const title = b.type === 'when'
+            ? 'when ' + esc(b.event) + (b.priority != null ? ' priority ' + esc(b.priority) : '')
+            : 'proc ' + esc(b.name);
+          return '<div class="item" data-line="' + b.line + '"><div class="n">' + title + '</div>' +
+                 '<div class="d">Line ' + b.line + (b.type === 'proc' ? ' · procedure' : '') + '</div></div>';
+        }).join('')
+      : '<div class="item d">No when or proc blocks found.</div>';
+  }
+}
+
+function setTab(t) {
+  S.tab = t;
+  $('tabEx').classList.toggle('on', t === 'ex');
+  $('tabOl').classList.toggle('on', t === 'ol');
+  $('search').style.display = t === 'ex' ? '' : 'none';
+  renderList();
+}
+
+function loadExample(i) {
+  const x = EXAMPLES[i];
+  if (!x || !confirmDiscard()) return;
+  setDoc(x.code, x.file, true);
+  renderList();
+  setMode('edit');
+}
+
+/* ---------- file operations ---------- */
+function newDoc() {
+  if (!confirmDiscard()) return;
+  setDoc(TEMPLATE, 'untitled.tcl', false);
+  setMode('edit');
+}
+
+async function openFile(file) {
+  if (!file || !confirmDiscard()) return;
+  const text = await file.text();
+  setDoc(text, file.name, true);
+  renderList();
+}
+
+function saveFile() {
+  const name = /\.(tcl|irul|txt)$/i.test(S.name) ? S.name : S.name + '.tcl';
+  const url = URL.createObjectURL(new Blob([ed.value], { type: 'text/plain' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  S.name = name;
+  S.baseline = ed.value;
+  updateTitle();
+  renderList();
+  toast('Saved ' + name);
+}
+
+function copySource() {
+  if (!navigator.clipboard) { toast('Clipboard not available'); return; }
+  navigator.clipboard.writeText(ed.value).then(() => toast('Copied to clipboard'), () => toast('Copy failed'));
+}
+
+/* ---------- draft autosave ---------- */
+function saveDraftSoon() {
+  clearTimeout(S.saveTimer);
+  S.saveTimer = setTimeout(() => {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ name: S.name, text: ed.value })); } catch (_) {}
+  }, 400);
+}
+function loadDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    return d && typeof d.text === 'string' ? d : null;
+  } catch (_) { return null; }
+}
+
+/* ---------- editing helpers ---------- */
+function insertText(t) {
+  ed.focus();
+  if (!document.execCommand('insertText', false, t)) {
+    const s = ed.selectionStart, e = ed.selectionEnd;
+    ed.setRangeText(t, s, e, 'end');
+    ed.dispatchEvent(new Event('input'));
+  }
+}
+
+// Apply fn to the full lines covered by the selection
+function editLines(fn) {
+  const v = ed.value, s = ed.selectionStart, e = ed.selectionEnd;
+  const ls = v.lastIndexOf('\n', s - 1) + 1;
+  let le = v.indexOf('\n', e); if (le < 0) le = v.length;
+  const out = fn(v.slice(ls, le).split('\n')).join('\n');
+  ed.setRangeText(out, ls, le, 'select');
+  ed.dispatchEvent(new Event('input'));
+}
+
+function toggleComment() {
+  editLines(lines => {
+    const allCommented = lines.filter(l => l.trim()).every(l => /^\s*#/.test(l));
+    return lines.map(l => {
+      if (allCommented) return l.replace(/^(\s*)# ?/, '$1');
+      return l.trim() ? l.replace(/^(\s*)/, '$1# ') : l;
+    });
+  });
+}
+
+ed.addEventListener('keydown', e => {
+  const mod = e.ctrlKey || e.metaKey;
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const multi = ed.value.slice(ed.selectionStart, ed.selectionEnd).includes('\n');
+    if (multi || e.shiftKey) {
+      editLines(lines => lines.map(l => e.shiftKey ? l.replace(/^( {1,4}|\t)/, '') : '    ' + l));
+    } else {
+      insertText('    ');
+    }
+  } else if (e.key === 'Enter' && !mod) {
+    e.preventDefault();
+    const s = ed.selectionStart;
+    const ls = ed.value.lastIndexOf('\n', s - 1) + 1;
+    const before = ed.value.slice(ls, s);
+    const indent = /^\s*/.exec(before)[0];
+    const extra = /\{\s*$/.test(before) ? '    ' : '';
+    insertText('\n' + indent + extra);
+  } else if (mod && e.key.toLowerCase() === 's') {
+    e.preventDefault(); saveFile();
+  } else if (mod && e.key === '/') {
+    e.preventDefault(); toggleComment();
+  }
+});
+
+/* ---------- wiring ---------- */
+ed.addEventListener('input', () => refresh(false));
+['keyup', 'click', 'select'].forEach(ev => ed.addEventListener(ev, updateCursor));
+
+gut.addEventListener('click', e => {
+  const d = e.target.closest('.ln');
+  if (d) goToLine(+d.dataset.line);
+});
+$('diags').addEventListener('click', e => {
+  const li = e.target.closest('li[data-line]');
+  if (li) goToLine(+li.dataset.line);
+});
+$('list').addEventListener('click', e => {
+  const item = e.target.closest('.item');
+  if (!item) return;
+  if (item.dataset.i != null) loadExample(+item.dataset.i);
+  else if (item.dataset.line) goToLine(+item.dataset.line);
+});
+$('search').addEventListener('input', e => { S.query = e.target.value; renderList(); });
+$('tabEx').addEventListener('click', () => setTab('ex'));
+$('tabOl').addEventListener('click', () => setTab('ol'));
+$('btnNew').addEventListener('click', newDoc);
+$('btnOpen').addEventListener('click', () => $('fileInput').click());
+$('fileInput').addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = ''; });
+$('btnSave').addEventListener('click', saveFile);
+$('btnCopy').addEventListener('click', copySource);
+$('modeEdit').addEventListener('click', () => setMode('edit'));
+$('modeView').addEventListener('click', () => setMode('view'));
+$('btnCheck').addEventListener('click', runCheck);
+
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => {
+  e.preventDefault();
+  const f = e.dataTransfer && e.dataTransfer.files[0];
+  if (f) openFile(f);
+});
+window.addEventListener('beforeunload', e => { if (isModified()) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- start ---------- */
+(function init() {
+  const draft = loadDraft();
+  if (draft) {
+    setDoc(draft.text, draft.name, false);
+  } else {
+    const ex = EXAMPLES.find(x => x.file === 'http_extension_filter.tcl') || EXAMPLES[0];
+    if (ex) setDoc(ex.code, ex.file, true); else setDoc(TEMPLATE, 'untitled.tcl', false);
+  }
+  setTab('ex');
+  setMode('edit');
+})();
+
+</script>
+</body>
+</html>
