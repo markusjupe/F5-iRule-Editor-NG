@@ -18,7 +18,7 @@
 and checking F5 BIG-IP iRules (Tcl). It needs no server, no installation and no
 internet connection: open the file in a modern browser. It includes an editor
 with syntax highlighting, a read-only viewer, an outline of the event blocks, a
-static syntax checker, and 39 example iRules.
+static syntax checker, and 229 example iRules.
 
 ## Features
 
@@ -37,7 +37,7 @@ static syntax checker, and 39 example iRules.
   commands (click to insert).
 - **Syntax checking:** runs as you type (or on demand). Problems are listed by
   severity and marked in the line-number gutter. Click a problem to jump to it.
-- **Examples:** 39 sample iRules are built in, with a short description and the
+- **Examples:** 229 sample iRules are built in, with a short description and the
   events each one uses. Load one, or filter the list by name, event, or text.
 - **Tabs:** several iRules can be open at once, each in its own tab. New (or the +
   button) opens a blank tab, Open adds the file in a new tab, and a tab shows an
@@ -112,3 +112,35 @@ Inc.
 ## License
 
 F5 BIG-IP iRule Editor & Viewer is freeware: it may be used free of charge.
+
+### Third-party examples
+
+Examples 40 to 229 are taken from [f5devcentral/irules-toolbox](https://github.com/f5devcentral/irules-toolbox)
+(folder `20LinesOrLess`), which is published under the MIT License. They are
+copied as `.tcl` files, and customer-specific names and public addresses were
+replaced with documentation placeholders (RFC 5737 addresses and `example.*` names).
+A few log lines were changed so that they no longer write passwords or e-mail
+addresses. The original copyright notice:
+
+> MIT License
+>
+> Copyright (c) 2020 F5
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.
+
