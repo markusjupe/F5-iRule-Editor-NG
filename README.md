@@ -4,6 +4,10 @@
 
 ## Screenshots
 
+| Open a built-in example from the Examples panel |
+|---|
+| ![Examples](docs/screenshot-examples-use.png) |
+
 | AI assistant (ask a local LLM) | AI suggestion at the cursor (inline help) |
 |---|---|
 | ![AI assistant](docs/screenshot-ai-dialog.png) | ![AI suggestion](docs/screenshot-ai-assistant.png) |
