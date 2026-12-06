@@ -1,8 +1,14 @@
 # F5 BIG-IP iRule Editor & Viewer
 
+![Screenshot of the iRule Editor & Viewer](docs/screenshot.png)
+
+## About
+
 `irule-editor.html` is a single, self-contained HTML page for writing, reading
 and checking F5 BIG-IP iRules (Tcl). It needs no server, no installation and no
-internet connection: open the file in a modern browser.
+internet connection: open the file in a modern browser. It includes an editor
+with syntax highlighting, a read-only viewer, an outline of the event blocks, a
+static syntax checker, and 40 example iRules.
 
 ## Features
 
