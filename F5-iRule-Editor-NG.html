@@ -1822,6 +1822,11 @@ async function aiInlineRequest() {
     const fenced = /```[^\n]*\n([\s\S]*?)```/.exec(code);
     if (fenced) code = fenced[1];
     code = code.replace(/^\n+/, '').replace(/\s+$/, '');
+    // The model often repeats the lines just before the cursor (for example the "when" line); drop them
+    const before = prefix.split('\n').slice(-3).map(l => l.trim()).filter(Boolean);
+    let lines = code.split('\n');
+    while (lines.length > 1 && lines[0].trim() && before.includes(lines[0].trim())) lines.shift();
+    code = lines.join('\n');
     if (!code) {
       aiSugSet(choice && choice.finish_reason === 'length'
         ? 'No suggestion: the token limit ran out during reasoning.'

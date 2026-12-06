@@ -36,7 +36,12 @@ http.createServer((req, res) => {
     path: req.url,
     headers
   }, upRes => {
-    res.writeHead(upRes.statusCode || 502, { ...upRes.headers, ...CORS });
+    // Drop the server's own CORS headers: a duplicate Access-Control-Allow-Origin makes the browser reject the response
+    const passed = {};
+    for (const [k, v] of Object.entries(upRes.headers)) {
+      if (!k.startsWith('access-control-')) passed[k] = v;
+    }
+    res.writeHead(upRes.statusCode || 502, { ...passed, ...CORS });
     upRes.pipe(res);
   });
   up.on('error', err => {
