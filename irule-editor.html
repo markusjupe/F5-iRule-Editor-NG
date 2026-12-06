@@ -88,6 +88,16 @@ button.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
 .ref-link{color:var(--accent);text-decoration:none;font-size:12px}
 .ref-link:hover{text-decoration:underline}
 .item .e.dep{color:var(--warn)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal[hidden]{display:none}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;width:min(420px,92vw)}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:14px}
+.mhead button{padding:0 8px;font-size:18px;line-height:1.3}
+.box input{width:100%;padding:7px 9px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;font:inherit}
+.box .hint{color:var(--err);font-size:12px;min-height:16px;margin-top:6px}
+.mrow{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.about p{margin:6px 0;color:var(--muted)}
+.about b{color:var(--text)}
 @media (max-width:1000px){.layout{grid-template-columns:1fr}.side,.diag{display:none}}
 </style>
 </head>
@@ -99,6 +109,7 @@ button.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
     <button id="btnOpen" title="Open a .tcl file (or drop it on the window)">Open</button>
     <button id="btnSave" title="Save as .tcl (Ctrl+S)">Save</button>
     <button id="btnCopy" title="Copy the source to the clipboard">Copy</button>
+    <button id="btnAbout" title="About this app">About</button>
     <span class="sep"></span>
     <div class="seg">
       <button id="modeEdit" class="on" title="Edit the source">Editor</button>
@@ -109,6 +120,13 @@ button.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
     <input type="file" id="fileInput" accept=".tcl,.irul,.txt,text/plain" hidden>
   </div>
 </header>
+
+<div id="modal" class="modal" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="mhead"><b id="mTitle"></b><button id="mClose" aria-label="Close">&times;</button></div>
+    <div id="mBody"></div>
+  </div>
+</div>
 
 <div class="layout">
   <aside class="side">
@@ -800,8 +818,63 @@ async function openFile(file) {
   renderList();
 }
 
-function saveFile() {
-  const name = /\.(tcl|irul|txt)$/i.test(S.name) ? S.name : S.name + '.tcl';
+/* ---------- modal dialogs: Save as and About ---------- */
+function openModal(title, bodyHTML) {
+  $('mTitle').textContent = title;
+  $('mBody').innerHTML = bodyHTML;
+  $('modal').hidden = false;
+}
+
+function closeModal() {
+  $('modal').hidden = true;
+  $('mBody').innerHTML = '';
+  ed.focus();
+}
+
+// Ask for a file name, then save
+function openSave() {
+  openModal('Save as',
+    '<input id="saveName" type="text" spellcheck="false" aria-label="File name">' +
+    '<div class="hint" id="saveErr"></div>' +
+    '<div class="mrow"><button id="mCancel">Cancel</button><button id="mSave" class="on">Save</button></div>');
+  const input = $('saveName');
+  input.value = S.name.replace(/\.tcl$/i, '');
+  input.focus(); input.select();
+  const submit = () => {
+    const name = cleanFileName(input.value);
+    if (!name) { $('saveErr').textContent = 'Please enter a file name.'; return; }
+    closeModal();
+    saveFile(name);
+  };
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); submit(); }
+    if (e.key === 'Escape') closeModal();
+  });
+  $('mSave').addEventListener('click', submit);
+  $('mCancel').addEventListener('click', closeModal);
+}
+
+// Remove characters that are not allowed in file names; add .tcl if no extension
+function cleanFileName(raw) {
+  let n = String(raw).replace(/[\\/:*?"<>|\x00-\x1f]/g, '').trim().replace(/^\.+/, '');
+  if (!n) return '';
+  if (!/\.[A-Za-z0-9]+$/.test(n)) n += '.tcl';
+  return n;
+}
+
+function showAbout() {
+  openModal('About',
+    '<div class="about">' +
+    '<p><b>iRule Editor &amp; Viewer</b></p>' +
+    '<p>Single-file HTML editor, viewer and syntax checker for F5 BIG-IP iRules (Tcl), ' +
+    'with example rules and the F5 iRules reference.</p>' +
+    '<p><b>Author:</b> markusjupe</p>' +
+    '<div class="mrow"><button id="mCancel">Close</button></div></div>');
+  $('mCancel').addEventListener('click', closeModal);
+}
+
+// Download the current source under the given file name
+function saveFile(name) {
   const url = URL.createObjectURL(new Blob([ed.value], { type: 'text/plain' }));
   const a = document.createElement('a');
   a.href = url; a.download = name;
@@ -882,7 +955,7 @@ ed.addEventListener('keydown', e => {
     const extra = /\{\s*$/.test(before) ? '    ' : '';
     insertText('\n' + indent + extra);
   } else if (mod && e.key.toLowerCase() === 's') {
-    e.preventDefault(); saveFile();
+    e.preventDefault(); openSave();
   } else if (mod && e.key === '/') {
     e.preventDefault(); toggleComment();
   }
@@ -916,7 +989,11 @@ $('tabOl').addEventListener('click', () => setTab('ol'));
 $('btnNew').addEventListener('click', newDoc);
 $('btnOpen').addEventListener('click', () => $('fileInput').click());
 $('fileInput').addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = ''; });
-$('btnSave').addEventListener('click', saveFile);
+$('btnSave').addEventListener('click', openSave);
+$('btnAbout').addEventListener('click', showAbout);
+$('mClose').addEventListener('click', closeModal);
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
 $('btnCopy').addEventListener('click', copySource);
 $('modeEdit').addEventListener('click', () => setMode('edit'));
 $('modeView').addEventListener('click', () => setMode('view'));
