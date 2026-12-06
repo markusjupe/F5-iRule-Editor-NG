@@ -1,20 +1,12 @@
 # F5-iRule-Editor-NG
 
-![Screenshot of F5 iRule Editor NG](docs/screenshot.png)
+![Screenshot of F5 iRule Editor NG](docs/screenshot-ai-assistant.png)
 
 ## Screenshots
 
-| Editor with an example and the checker | Examples |
+| AI assistant (ask a local LLM) | AI suggestion at the cursor (inline help) |
 |---|---|
-| ![Editor](docs/screenshot.png) | ![Examples](docs/screenshot-examples.png) |
-
-| Reference (events and global commands) | Data group editor |
-|---|---|
-| ![Reference](docs/screenshot-reference.png) | ![Data group editor](docs/screenshot-datagroups.png) |
-
-| Save as | About |
-|---|---|
-| ![Save as](docs/screenshot-save.png) | ![About](docs/screenshot-about.png) |
+| ![AI assistant](docs/screenshot-ai-dialog.png) | ![AI suggestion](docs/screenshot-ai-assistant.png) |
 
 ## About
 
