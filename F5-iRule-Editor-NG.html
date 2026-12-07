@@ -1047,10 +1047,14 @@ function cleanFileName(raw) {
   return n;
 }
 
+const APP_VERSION = '1.0.0';
+const APP_BUILD = '2026-12-07';
+
 function showAbout() {
   openModal('About',
     '<div class="about">' +
     '<p><b>F5 iRule Editor NG</b></p>' +
+    '<p><b>Version:</b> ' + APP_VERSION + ' (built ' + APP_BUILD + ')</p>' +
     '<p>Single-file HTML editor, viewer and syntax checker for F5 BIG-IP iRules (Tcl), ' +
     'with example rules and the F5 iRules reference.</p>' +
     '<p><b>Author:</b> Markus Jupe</p>' +
