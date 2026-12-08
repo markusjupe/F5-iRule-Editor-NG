@@ -121,6 +121,12 @@ body:not(.panel-open) .side{border-right:0}
 .help{max-height:calc(100vh - 190px);overflow:auto;padding-right:6px}
 .help h3{margin:12px 0 4px;color:#4aa3ff;font-size:14px}
 .help ul{margin:0;padding-left:18px}
+.cs-status{font-size:15px;font-weight:700;margin-bottom:6px}
+.cs-status.ok{color:var(--ok)}.cs-status.err{color:var(--err)}.cs-status.warn{color:var(--warn)}
+.cs-row{display:flex;gap:10px;align-items:baseline;margin:6px 0;font-size:12px}
+.cs-row span{width:56px;color:var(--muted);flex:0 0 auto}
+.cs-row code{font-family:var(--mono);word-break:break-all;color:var(--text)}
+.cs-diff{color:var(--err);font-weight:700}
 .cidr{margin-top:10px;font-size:12px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:8px 10px;line-height:1.5}
 .cidr .ok{color:var(--text)}
 .cidr .fixed{color:var(--warn)}
@@ -2087,7 +2093,28 @@ async function sumHex(text) {
   return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
 }
 
-// Verify the stored checksum; if it is missing or outdated, write a new one as the first line
+// Replace the whole editor text (keeps Undo where the browser allows it)
+function sumWrite(next) {
+  ed.focus();
+  ed.select();
+  if (!document.execCommand('insertText', false, next)) {
+    ed.value = next;
+    ed.dispatchEvent(new Event('input'));
+  }
+}
+
+// The stored hash with the characters that differ from the current hash in red
+function sumDiffHTML(stored, current) {
+  let out = '';
+  for (let i = 0; i < current.length; i++) {
+    const same = stored[i] === current[i];
+    out += same ? current[i] : '<span class="cs-diff">' + current[i] + '</span>';
+  }
+  return out;
+}
+
+// Verify the stored checksum and show the result in a dialog.
+// A differing or missing checksum is only written after the user confirms.
 async function checksumRun() {
   if (!window.crypto || !crypto.subtle) {
     toast('Checksum needs a secure browser context (open the app as a local file or over https)');
@@ -2097,18 +2124,37 @@ async function checksumRun() {
   const body = sumBody(text);
   const hex = await sumHex(body);
   const m = SUM_LINE_RE.exec(text);
-  if (m && m[0].indexOf(hex) !== -1) {
-    toast('Checksum verified: the rule matches its SHA-256');
-    return;
+  const stored = m ? m[0].match(/[0-9a-f]{64}/)[0] : null;
+  const same = stored === hex;
+
+  let status, cls, note, action = '';
+  if (stored && same) {
+    status = 'Verified'; cls = 'ok';
+    note = 'The stored checksum matches the rule text.';
+  } else if (stored) {
+    status = 'Differs'; cls = 'err';
+    note = 'The rule changed after the checksum was written, or the checksum line was edited. Changed characters are in red.';
+    action = '<button id="mSumUpdate" class="on">Update checksum</button>';
+  } else {
+    status = 'No checksum'; cls = 'warn';
+    note = 'The rule has no checksum line yet.';
+    action = '<button id="mSumUpdate" class="on">Add checksum</button>';
   }
-  const next = '# SHA-256: ' + hex + '\n' + body;
-  ed.focus();
-  ed.select();
-  if (!document.execCommand('insertText', false, next)) {
-    ed.value = next;
-    ed.dispatchEvent(new Event('input'));
-  }
-  toast((m ? 'Checksum updated: ' : 'Checksum added: ') + hex.slice(0, 16) + '…');
+
+  openModal('Checksum',
+    '<div class="cs-status ' + cls + '">' + status + '</div>' +
+    '<div class="note">' + note + '</div>' +
+    '<div class="cs-row"><span>Stored</span><code>' + (stored ? (same ? stored : sumDiffHTML(hex, stored)) : '–') + '</code></div>' +
+    '<div class="cs-row"><span>Current</span><code>' + (stored && !same ? sumDiffHTML(stored, hex) : hex) + '</code></div>' +
+    '<div class="mrow"><button id="mCancel">Close</button>' + action + '</div>');
+  $('mCancel').addEventListener('click', closeModal);
+  const upd = $('mSumUpdate');
+  if (upd) upd.addEventListener('click', () => {
+    const next = '# SHA-256: ' + hex + '\n' + body;
+    closeModal();
+    sumWrite(next);
+    toast('Checksum ' + (stored ? 'updated: ' : 'added: ') + hex.slice(0, 16) + '…');
+  });
 }
 
 $('btnSum').addEventListener('click', checksumRun);
@@ -2363,7 +2409,8 @@ const HELP_SECTIONS = [
     'Adds or edits a comment block with Created by, Date, Version, Change-ID, Modified by and Description.'
   ]],
   ['Checksum', [
-    'Adds a SHA-256 checksum of the rule as the first line, or verifies an existing one.'
+    'Adds a SHA-256 checksum of the rule as the first line, or verifies an existing one.',
+    'The dialog shows <b>Verified</b> when the stored checksum matches the rule, <b>Differs</b> when the rule changed (the changed characters are in red), or <b>No checksum</b>. Update or Add writes the new checksum only after you click the button.'
   ]],
   ['Names', [
     'The switch at the bottom of the left menu shows each feature name next to its icon. Hovering an icon shows its description either way.'
