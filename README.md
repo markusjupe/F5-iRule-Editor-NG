@@ -145,7 +145,8 @@ Inc.
 
 ## License
 
-F5 BIG-IP iRule Editor & Viewer is freeware: it may be used free of charge.
+F5-iRule-Editor-NG is licensed under the MIT License. Copyright (c) 2026 Markus Jupe.
+See [LICENSE](LICENSE) for the full text.
 
 ### Third-party examples
 
