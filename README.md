@@ -43,6 +43,9 @@ editor and an AI assistant.
   without pressing a key.
 - **Editor:** syntax highlighting, line numbers, auto-indent, Tab/Shift+Tab
   indenting, Ctrl+/ to toggle comments, Ctrl+S to save as `.tcl`.
+  **Zoom** the text with Ctrl+= and Ctrl+- (Ctrl+0 resets), Ctrl + mouse wheel, or the
+  − / % / + buttons in the status bar; the browser zoom is not changed.
+  **Show spaces & tabs** (status bar) draws a dot for each space and an arrow for each tab.
 - **Viewer:** a read-only, highlighted view of the same source.
 - **Find:** Ctrl+F opens a find bar with optional match case. Find & replace (Ctrl+H or the Replace button): replace the current match, or replace all matches at once in the editor. F3 and Shift+F3
   (or Enter and Shift+Enter in the bar) go to the next and previous match.
@@ -69,7 +72,9 @@ editor and an AI assistant.
   form again loads the values, and saving replaces the block.
 - **SHA-256 checksum:** the Checksum button writes the SHA-256 of the rule as the first
   line (`# SHA-256: ...`), computed over the rest of the text. Press it again to
-  verify: it reports "verified" if the rule is unchanged, otherwise it updates the line.
+  verify. A dialog shows **Verified** when the rule is unchanged, **Differs** when it
+  changed (the changed characters are shown in red), or **No checksum**. The stored
+  checksum is only written after you click Update or Add.
 - **Open and drop:** open a `.tcl` file with the Open button, or drag it onto
   the window.
 - **Encoding:** always UTF-8. A byte-order mark is removed when a file is opened, and
