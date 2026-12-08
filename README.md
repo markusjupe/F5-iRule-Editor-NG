@@ -16,6 +16,18 @@
 |---|
 | ![Find](docs/screenshot-find.png) |
 
+| Editor zoomed in, with spaces and tabs shown |
+|---|
+| ![Zoom and spaces and tabs](docs/screenshot-zoom-whitespace.png) |
+
+| Compare two open tabs line by line |
+|---|
+| ![Compare](docs/screenshot-compare.png) |
+
+| Line operations: duplicate, move, comment, sort, remove duplicates |
+|---|
+| ![Line operations](docs/screenshot-lines.png) |
+
 | Open a built-in example from the Examples panel |
 |---|
 | ![Examples](docs/screenshot-examples-use.png) |
