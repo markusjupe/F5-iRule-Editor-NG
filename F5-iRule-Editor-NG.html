@@ -215,7 +215,7 @@ body.names .rail button[aria-pressed="true"]{background:var(--accent);color:#fff
 
 <div class="layout">
 <nav class="rail" aria-label="Tools">
-  <div class="rg"><button id="btnNew" data-tip="New tab with a blank iRule"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg><span class="btxt">New</span></button><button id="btnOpen" data-tip="Open a .tcl file in a new tab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="btxt">Open</span></button><button id="btnSave" data-tip="Save the rule as a .tcl file (Ctrl+S)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3"/><path d="M7 21v-7h10v7"/></svg><span class="btxt">Save</span></button><button id="btnCopy" data-tip="Copy the rule to the clipboard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="btxt">Copy</span></button></div>
+  <div class="rg"><button id="btnNew" data-tip="New tab with a blank iRule"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg><span class="btxt">New</span></button><button id="btnOpen" data-tip="Open a .tcl file in a new tab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="btxt">Open</span></button><button id="btnSave" data-tip="Save the rule as a .tcl file (Ctrl+S)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3"/><path d="M7 21v-7h10v7"/></svg><span class="btxt">Save</span></button><button id="btnCopy" data-tip="Copy the rule to the clipboard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="btxt">Copy</span></button><button id="btnCopySel" data-tip="Copy only the marked text (the selection) to the clipboard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z" stroke-dasharray="2 2"/><path d="M8 9h8M8 13h5"/></svg><span class="btxt">Copy selection</span></button></div>
   <div class="rg"><button id="btnFind" data-tip="Find text in the rule (Ctrl+F)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><span class="btxt">Find</span></button><button id="btnDG" data-tip="Create BIG-IP data groups and show them as tmsh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span class="btxt">Data groups</span></button><button id="btnAI" data-tip="AI assistant: ask a local LLM for iRule help"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span class="btxt">AI assistant</span></button><button id="btnMeta" data-tip="Rule metadata: creator, date, version, change ID, description"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span class="btxt">Metadata</span></button><button id="btnSum" data-tip="SHA-256 checksum of the rule (first line): add or verify"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M9 12l2 2 4-4"/></svg><span class="btxt">Checksum</span></button><button id="btnAbout" data-tip="About this app"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="btxt">About</span></button><button id="btnHelp" data-tip="Help: what each feature does"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2-2.4 3.8"/><path d="M12 17h.01"/></svg><span class="btxt">Help</span></button></div>
   <div class="rg"><div class="seg"><button id="modeEdit" class="on" data-tip="Edit the source"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg><span class="btxt">Editor</span></button><button id="modeView" data-tip="Read-only, highlighted view"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="btxt">Viewer</span></button></div><button id="btnCheck" data-tip="Run the syntax check now"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span class="btxt">Check now</span></button></div>
   <div class="rg views"><button id="tabEx" class="on" data-tip="Examples: open or close the 39 built-in iRules"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="btxt">Examples</span></button><button id="tabOl" data-tip="Outline: open or close the event blocks and procs"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v4H4zM14 14h6v4h-6zM7 10v4h7"/></svg><span class="btxt">Outline</span></button><button id="tabRef" data-tip="Reference: open or close the F5 iRules events and commands"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></svg><span class="btxt">Reference</span></button></div>
@@ -1108,6 +1108,19 @@ function copySource() {
   navigator.clipboard.writeText(ed.value).then(() => toast('Copied to clipboard'), () => toast('Copy failed'));
 }
 
+// Copy only the marked text: the editor selection in Editor mode, or the page selection in Viewer mode
+function copySelection() {
+  const text = S.mode === 'edit'
+    ? ed.value.slice(ed.selectionStart, ed.selectionEnd)
+    : String(window.getSelection() || '');
+  if (!text) { toast('Nothing is marked: select text in the rule first'); return; }
+  if (!navigator.clipboard) { toast('Clipboard not available'); return; }
+  const n = text.split('\n').length;
+  navigator.clipboard.writeText(text).then(
+    () => toast('Copied the selection (' + n + ' line' + (n === 1 ? '' : 's') + ')'),
+    () => toast('Copy failed'));
+}
+
 /* ---------- draft autosave ---------- */
 function saveDraftSoon() {
   clearTimeout(S.saveTimer);
@@ -1224,6 +1237,7 @@ $('mClose').addEventListener('click', closeModal);
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
 $('btnCopy').addEventListener('click', copySource);
+$('btnCopySel').addEventListener('click', copySelection);
 $('modeEdit').addEventListener('click', () => setMode('edit'));
 $('modeView').addEventListener('click', () => setMode('view'));
 $('btnCheck').addEventListener('click', runCheck);
@@ -2363,6 +2377,7 @@ const HELP_SECTIONS = [
     '<b>Open</b> loads a .tcl file into a new tab. You can also drop a file onto the window.',
     '<b>Save</b> asks for a file name and saves the rule as UTF-8 without a BOM (Ctrl+S).',
     '<b>Copy</b> copies the whole rule to the clipboard.',
+    '<b>Copy selection</b> copies only the marked text (select part of the rule first, in Editor or Viewer mode).',
     'Unsaved changes are kept in a draft in this browser and come back after a reload.'
   ]],
   ['Tabs', [
