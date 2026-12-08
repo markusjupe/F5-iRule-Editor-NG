@@ -116,6 +116,12 @@ body:not(.panel-open) .side{border-right:0}
 .help{max-height:calc(100vh - 190px);overflow:auto;padding-right:6px}
 .help h3{margin:12px 0 4px;color:#4aa3ff;font-size:14px}
 .help ul{margin:0;padding-left:18px}
+.cidr{margin-top:10px;font-size:12px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:8px 10px;line-height:1.5}
+.cidr .ok{color:var(--text)}
+.cidr .fixed{color:var(--warn)}
+.cidr .err{color:var(--err)}
+.cidr .note{color:var(--muted)}
+.cidr .cidr-sum{font-weight:700;margin-bottom:4px}
 .help li{margin:3px 0;font-size:13px;line-height:1.45}
 body:not(.panel-open) .rail .views button.on{background:transparent;color:var(--muted);border-color:transparent}
 .rail .names{margin-top:auto;border-bottom:none}
@@ -143,6 +149,10 @@ body.names .rail button[aria-pressed="true"]{background:var(--accent);color:#fff
 .mrow{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
 .findbar{display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .findbar[hidden]{display:none}
+.replbar{flex-basis:100%;display:flex;gap:6px;align-items:center;padding-top:2px}
+.replbar[hidden]{display:none}
+.replbar input[type=search]{flex:0 1 260px;padding:5px 8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;font:inherit}
+#findRepToggle.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .findbar input[type=search]{flex:0 1 260px;padding:5px 8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;font:inherit}
 .fcount{color:var(--muted);font-size:12px;min-width:90px}
 .ac{position:absolute;z-index:5;background:var(--panel2);border:1px solid var(--accent);border-radius:5px;min-width:260px;max-height:240px;overflow:auto;box-shadow:0 6px 18px rgba(0,0,0,.4);font:13px/20px var(--mono)}
@@ -213,8 +223,10 @@ body.names .rail button[aria-pressed="true"]{background:var(--accent);color:#fff
       <button id="findPrev" title="Find previous (Shift+F3)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Prev</button>
       <button id="findBm" title="Bookmark every line that matches"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Bookmark all</button>
       <button id="findBmClear" title="Remove all bookmarks">Clear marks</button>
+      <button id="findRepToggle" title="Show the replace row (Ctrl+H)">Replace</button>
       <button id="findNext" title="Find next (F3)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>Next</button>
       <button id="findClose" aria-label="Close find">&times;</button>
+      <div class="replbar" id="replbar" hidden><input id="replText" type="search" placeholder="Replace with" spellcheck="false" aria-label="Replace with"><button id="replOne" title="Replace the current match, then go to the next">Replace</button><button id="replAll" title="Replace every match">Replace all</button></div>
     </div>
     <div class="scroller" id="scroller">
       <div class="gutter" id="gutter"></div>
@@ -1048,7 +1060,7 @@ function cleanFileName(raw) {
 }
 
 const APP_VERSION = '1.0.0';
-const APP_BUILD = '2026-12-07';
+const APP_BUILD = '2026-12-08';
 
 function showAbout() {
   openModal('About',
@@ -1418,8 +1430,9 @@ function openDataGroups() {
         '<div class="hint" id="dgErr"></div>' +
         '<div class="mrow wrap"><button id="dgSave" class="on">Save</button>' +
           '<button id="dgMatch">Insert class match</button><button id="dgLookup">Insert class lookup</button>' +
-          '<button id="dgExport">Show tmsh</button></div>' +
+          '<button id="dgExport">Show tmsh</button><button id="dgCidr" title="Check addresses, networks and ranges (ip type)">CIDR helper</button></div>' +
         '<pre id="dgOut" class="dg-out" hidden></pre>' +
+        '<div class="cidr" id="dgCidrOut" hidden></div>' +
       '</div></div>', true);
   $('dgList').addEventListener('click', e => {
     const it = e.target.closest('[data-dg]');
@@ -2310,7 +2323,8 @@ const HELP_SECTIONS = [
     'Ctrl+F opens the find bar. Enter or F3 goes to the next match, Shift+Enter or Shift+F3 to the previous one.',
     '<b>match case</b> makes the search case-sensitive. The count shows the position of the current match.',
     '<b>Bookmark all</b> marks every line that contains a match in the line-number gutter. Bookmarks move with their lines while you edit.',
-    '<b>Clear marks</b> removes all bookmarks in the current tab.'
+    '<b>Clear marks</b> removes all bookmarks in the current tab.',
+    '<b>Replace</b> (Ctrl+H or the Replace button) shows a replacement box. Replace changes the current match and moves to the next one; Replace all changes every match in one step. Replace works in the Editor, not in the Viewer.'
   ]],
   ['Check now and auto-check', [
     '<b>Check now</b> runs the syntax checker once. Problems are listed on the right, and clicking one jumps to its line.',
@@ -2327,7 +2341,8 @@ const HELP_SECTIONS = [
     '<b>Reference</b> lists the F5 iRule events and commands. Click one to insert it at the cursor.'
   ]],
   ['Data groups', [
-    'Create BIG-IP data groups from a list of entries. The dialog shows the matching tmsh commands.'
+    'Create BIG-IP data groups from a list of entries. The dialog shows the matching tmsh commands.',
+    '<b>CIDR helper</b> (ip type) checks each address, network and range. It clears host bits in networks, turns ranges into CIDR blocks and shows how many addresses are covered. Apply changes the records; press Save to keep them.'
   ]],
   ['AI assistant', [
     'Asks a local language model for help: write a rule, explain, review or fix the current rule.',
@@ -2362,6 +2377,205 @@ function showHelp() {
 }
 
 $('btnHelp').addEventListener('click', showHelp);
+
+/* ===================== FIND & REPLACE ===================== */
+// Replace works on the same matches as Find (match case included). It needs the editor:
+// the viewer is read-only. The text is changed with the browser's edit command, so Undo works.
+function replShow(on) {
+  $('replbar').hidden = !on;
+  $('findRepToggle').classList.toggle('on', on);
+  if (on) { $('replText').focus(); findUpdateCount(); }
+}
+
+function replNeedEditor() {
+  if (S.mode === 'edit') return true;
+  toast('Switch to the Editor to replace text');
+  return false;
+}
+
+// Replace the current match (if the selection is one), then go to the next match
+function replOne() {
+  if (!replNeedEditor()) return;
+  const q = $('findText').value;
+  if (!q) return;
+  const sel = ed.value.slice(ed.selectionStart, ed.selectionEnd);
+  const same = $('findCase').checked ? sel === q : sel.toLowerCase() === q.toLowerCase();
+  if (!sel || !same) { findGo(1); return; }
+  ed.focus();
+  document.execCommand('insertText', false, $('replText').value);
+  findGo(1);
+}
+
+// Replace every match in one step
+function replAll() {
+  if (!replNeedEditor()) return;
+  const list = findMatches();
+  if (!list.length) { $('findCount').textContent = 'No results'; return; }
+  const text = ed.value, rep = $('replText').value;
+  let out = '', last = 0;
+  for (const m of list) {
+    out += text.slice(last, m.at) + rep;
+    last = m.at + m.len;
+  }
+  out += text.slice(last);
+  ed.focus();
+  ed.setSelectionRange(0, text.length);
+  if (!document.execCommand('insertText', false, out)) {
+    ed.value = out;
+    ed.dispatchEvent(new Event('input'));
+  }
+  ed.setSelectionRange(0, 0);
+  $('findCount').textContent = list.length + (list.length === 1 ? ' replacement' : ' replacements') + ' made';
+}
+
+$('findRepToggle').addEventListener('click', () => replShow($('replbar').hidden));
+$('replOne').addEventListener('click', replOne);
+$('replAll').addEventListener('click', replAll);
+$('replText').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); replOne(); }
+  if (e.key === 'Escape') { e.preventDefault(); closeFind(); }
+});
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'h') {
+    e.preventDefault();
+    openFind();
+    replShow(true);
+  }
+});
+
+/* ===================== CIDR helper for address (ip) data groups ===================== */
+// Checks IPv4 entries: a single address, a network a.b.c.d/nn, or a range a.b.c.d-e.f.g.h.
+// Networks with host bits set are cleared to the network address; ranges become the
+// smallest list of CIDR blocks. IPv6 entries are kept as they are (not checked here).
+
+function cidrIp(s) {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
+  if (!m) return null;
+  const o = [+m[1], +m[2], +m[3], +m[4]];
+  if (o.some(x => x > 255)) return null;
+  return o[0] * 16777216 + o[1] * 65536 + o[2] * 256 + o[3];
+}
+
+function cidrIpStr(n) {
+  return [Math.floor(n / 16777216) % 256, Math.floor(n / 65536) % 256, Math.floor(n / 256) % 256, n % 256].join('.');
+}
+
+// Smallest list of CIDR blocks that covers lo..hi (both integers)
+function cidrRange(lo, hi) {
+  const out = [];
+  while (lo <= hi) {
+    let size = 1;
+    while (size < 4294967296 && lo % (size * 2) === 0) size *= 2;
+    while (size > hi - lo + 1) size /= 2;
+    out.push(cidrIpStr(lo) + '/' + (32 - Math.round(Math.log2(size))));
+    lo += size;
+  }
+  return out;
+}
+
+// One entry (the part before " := value"). Returns status, output entries and a note.
+function cidrEntry(key) {
+  if (key.includes(':')) return { status: 'ok', outs: [key], note: 'IPv6 is not checked' };
+  let m = /^(\d{1,3}(?:\.\d{1,3}){3})\s*-\s*(\d{1,3}(?:\.\d{1,3}){3})$/.exec(key);
+  if (m) {
+    let lo = cidrIp(m[1]), hi = cidrIp(m[2]);
+    if (lo === null || hi === null) return { status: 'error', outs: [], note: 'not a valid IPv4 range' };
+    if (lo > hi) [lo, hi] = [hi, lo];
+    const outs = cidrRange(lo, hi);
+    return { status: 'fixed', outs, note: 'range turned into ' + outs.length + ' CIDR block(s)' };
+  }
+  m = /^(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})$/.exec(key);
+  if (m) {
+    const ip = cidrIp(m[1]), bits = +m[2];
+    if (ip === null || bits > 32) return { status: 'error', outs: [], note: 'not a valid IPv4 network' };
+    const size = Math.pow(2, 32 - bits);
+    const net = Math.floor(ip / size) * size;
+    const out = cidrIpStr(net) + '/' + bits;
+    if (net !== ip) return { status: 'fixed', outs: [out], note: 'host bits cleared' };
+    return { status: 'ok', outs: [out], note: '' };
+  }
+  if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(key)) {
+    if (cidrIp(key) === null) return { status: 'error', outs: [], note: 'not a valid IPv4 address' };
+    return { status: 'ok', outs: [key], note: '' };
+  }
+  return { status: 'error', outs: [], note: 'not an IPv4 address, network or range' };
+}
+
+// Plan for the whole text: keeps comments and blank lines, checks every entry
+function cidrPlan(text) {
+  const lines = text.split('\n').map(raw => {
+    const t = raw.trim();
+    if (!t || t[0] === '#') return { keep: true, raw };
+    const m = /^(.*?)\s*:=\s*(.*)$/.exec(t);
+    const key = (m ? m[1] : t).trim();
+    const value = m ? m[2].trim() : null;
+    if (!key) return { keep: false, raw, key: '', value, status: 'error', outs: [], note: 'missing address' };
+    return Object.assign({ keep: false, raw, key, value }, cidrEntry(key));
+  });
+  const total = lines.reduce((n, l) => n + (l.keep ? 0 : (l.outs || []).reduce((a, o) => a + (o.includes('/') ? Math.pow(2, 32 - +o.split('/')[1]) : (o.includes(':') ? 0 : 1)), 0)), 0);
+  return {
+    lines,
+    errors: lines.filter(l => !l.keep && l.status === 'error').length,
+    fixed: lines.filter(l => !l.keep && l.status === 'fixed').length,
+    total
+  };
+}
+
+// Text after applying the plan: errors and comments stay as they are
+function cidrApplyText(plan) {
+  const out = [];
+  for (const l of plan.lines) {
+    if (l.keep || l.status === 'error') { out.push(l.raw); continue; }
+    const seen = new Set();
+    for (const o of l.outs) {
+      if (seen.has(o)) continue;
+      seen.add(o);
+      out.push(o + (l.value !== null ? ' := ' + l.value : ''));
+    }
+  }
+  return out.join('\n');
+}
+
+function cidrRun() {
+  const msg = $('dgCidrOut');
+  if ($('dgType').value !== 'ip') {
+    msg.hidden = false;
+    msg.innerHTML = '<div class="err">The CIDR helper works for the ip (address) type. Set Type to ip first.</div>';
+    return;
+  }
+  const plan = cidrPlan($('dgRecords').value);
+  const rows = plan.lines.map((l, i) => {
+    if (l.keep) return '';
+    const cls = l.status === 'ok' ? 'ok' : l.status === 'fixed' ? 'fixed' : 'err';
+    const arrow = l.status === 'error' ? '' : ' &rarr; ' + esc(l.outs.join(', '));
+    return '<div class="' + cls + '">line ' + (i + 1) + ': ' + esc(l.key || '(empty)') + arrow +
+      (l.note ? ' <span class="note">(' + esc(l.note) + ')</span>' : '') + '</div>';
+  }).filter(Boolean);
+  const summary = plan.errors + ' error(s), ' + plan.fixed + ' changed, ' +
+    plan.total.toLocaleString('en-US') + ' IPv4 address(es) covered';
+  msg.hidden = false;
+  msg.innerHTML = '<div class="cidr-sum">' + esc(summary) + '</div>' +
+    (rows.length ? rows.join('') : '<div class="note">No address entries found.</div>') +
+    '<div class="mrow"><button id="dgCidrApply"' + (plan.fixed === 0 ? ' disabled' : '') + '>Apply changes to records</button></div>' +
+    '<div class="note">Apply rewrites the records above. Lines with errors are left unchanged. Press Save to keep the change.</div>';
+  CIDR_PLAN = plan;
+}
+
+let CIDR_PLAN = null;
+
+function cidrApply() {
+  if (!CIDR_PLAN) return;
+  $('dgRecords').value = cidrApplyText(CIDR_PLAN);
+  CIDR_PLAN = null;
+  $('dgCidrOut').hidden = true;
+  $('dgCidrOut').innerHTML = '';
+  dgSetError('Records updated. Press Save to keep the change.', true);
+}
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'dgCidr') cidrRun();
+  if (e.target.id === 'dgCidrApply') cidrApply();
+});
 
 </script>
 </body>

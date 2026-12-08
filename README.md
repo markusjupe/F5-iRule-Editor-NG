@@ -44,13 +44,16 @@ editor and an AI assistant.
 - **Editor:** syntax highlighting, line numbers, auto-indent, Tab/Shift+Tab
   indenting, Ctrl+/ to toggle comments, Ctrl+S to save as `.tcl`.
 - **Viewer:** a read-only, highlighted view of the same source.
-- **Find:** Ctrl+F opens a find bar with optional match case. F3 and Shift+F3
+- **Find:** Ctrl+F opens a find bar with optional match case. Find & replace (Ctrl+H or the Replace button): replace the current match, or replace all matches at once in the editor. F3 and Shift+F3
   (or Enter and Shift+Enter in the bar) go to the next and previous match.
 - **Autocomplete:** after `when`, type the first letters of an event name and
   press Enter or Tab to insert the full event block.
 - **Data group editor:** create, edit and delete data groups (string, integer or
   ip type) and show each one as a `tmsh` object. Insert `class match` or
   `class lookup` statements. Data groups are saved in the browser.
+  **CIDR helper** (ip type): checks each address, network and range, clears host bits in
+  networks, turns ranges such as `10.0.0.1-10.0.0.20` into CIDR blocks, and reports how many
+  addresses are covered. Apply changes the records; Save keeps them.
 - **Outline:** lists the `when` event blocks and `proc` definitions; click to jump.
 - **Reference:** the F5 iRules reference topics: all 152 events and the global
   commands (click to insert).
