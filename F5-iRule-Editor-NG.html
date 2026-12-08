@@ -745,7 +745,8 @@ function sizeCode() {
   const lines = ed.value.split('\n');
   let longest = 0;
   for (const l of lines) { const len = l.replace(/\t/g, '    ').length; if (len > longest) longest = len; }
-  codeBox.style.minWidth = (longest + 6) + 'ch';
+  // in pixels from the zoomed character width (CHAR_W), so long lines are not cut off when zoomed in
+  codeBox.style.minWidth = Math.ceil((longest + 6) * CHAR_W + 28) + 'px';
   codeBox.style.height = (lines.length * LH + 16) + 'px';
 }
 
