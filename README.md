@@ -46,6 +46,11 @@ editor and an AI assistant.
   **Zoom** the text with Ctrl+= and Ctrl+- (Ctrl+0 resets), Ctrl + mouse wheel, or the
   − / % / + buttons in the status bar; the browser zoom is not changed.
   **Show spaces & tabs** (status bar) draws a dot for each space and an arrow for each tab.
+  **Comments:** Ctrl+/ or Ctrl+Q toggles the comment on the line or the marked lines.
+  **Line operations:** Ctrl+D duplicates the line(s), Ctrl+Shift+Up/Down moves them. The
+  **Lines** button also sorts the marked lines (or the whole rule) A to Z or Z to A, and
+  removes duplicate lines.
+  **Copy selection** copies only the marked text; **Copy** copies the whole rule.
 - **Viewer:** a read-only, highlighted view of the same source.
 - **Find:** Ctrl+F opens a find bar with optional match case. Find & replace (Ctrl+H or the Replace button): replace the current match, or replace all matches at once in the editor. F3 and Shift+F3
   (or Enter and Shift+Enter in the bar) go to the next and previous match.
@@ -66,6 +71,8 @@ editor and an AI assistant.
   button) opens a blank tab, Open adds the file in a new tab, and a tab shows an
   unsaved mark until it is saved. Close a tab with its × button; closing an unsaved
   tab asks first.
+- **Compare:** the Compare button shows the differences between two open tabs, line by
+  line: added lines in green, removed lines in red, with three lines of context.
 - **Metadata:** the Metadata button opens a form for Created by, Date, Version,
   Change-ID, Modified by and Description. They are written as Tcl comments at the top
   of the rule, between `# --- begin metadata ---` and `# --- end metadata ---`. Opening the
