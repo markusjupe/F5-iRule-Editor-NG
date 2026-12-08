@@ -50,8 +50,8 @@ button{display:inline-flex;align-items:center;gap:0}
 .item.d{cursor:default;color:var(--muted)}
 .main{min-height:0;display:flex;flex-direction:column;min-width:0}
 .scroller{flex:1;overflow:auto;display:flex;align-items:flex-start;background:var(--bg)}
-.gutter{position:sticky;left:0;z-index:2;flex:0 0 auto;align-self:flex-start;width:60px;padding:8px 10px 8px 0;background:var(--gut);border-right:1px solid var(--line);text-align:right;color:#56606e;font:13px/20px var(--mono);user-select:none}
-.ln{height:20px;cursor:pointer;position:relative;padding-right:4px}
+.gutter{position:sticky;left:0;z-index:2;flex:0 0 auto;align-self:flex-start;width:60px;padding:8px 10px 8px 0;background:var(--gut);border-right:1px solid var(--line);text-align:right;color:#56606e;font:var(--fs,13px)/var(--lh,20px) var(--mono);user-select:none}
+.ln{height:var(--lh,20px);cursor:pointer;position:relative;padding-right:4px}
 .ln:hover{color:var(--text)}
 .ln.m-error{color:var(--err)}
 .ln.m-warning{color:var(--warn)}
@@ -60,7 +60,7 @@ button{display:inline-flex;align-items:center;gap:0}
 .ln.bm{background:rgba(74,163,255,.22);color:var(--text)}
 .ln.flash{background:rgba(74,163,255,.25);color:var(--text)}
 .code{position:relative;flex:0 0 auto;align-self:flex-start}
-.code textarea,.code pre{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:8px 14px;border:0;font:13px/20px var(--mono);white-space:pre;tab-size:4;overflow:hidden;text-align:left;box-sizing:border-box}
+.code textarea,.code pre{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:8px 14px;border:0;font:var(--fs,13px)/var(--lh,20px) var(--mono);white-space:pre;tab-size:4;overflow:hidden;text-align:left;box-sizing:border-box}
 .code pre{pointer-events:none;color:var(--text);background:transparent}
 .code textarea{resize:none;outline:none;background:transparent;color:transparent;caret-color:var(--text);z-index:1}
 .code textarea::selection{background:rgba(74,163,255,.35)}
@@ -94,6 +94,11 @@ button{display:inline-flex;align-items:center;gap:0}
 .note{margin:0;padding:8px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px}
 .status{display:flex;gap:14px;align-items:center;padding:5px 12px;background:var(--panel);border-top:1px solid var(--line);color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden}
 .status .grow{flex:1}
+.zoom{display:flex;gap:6px;align-items:center}
+.zoom button{padding:1px 8px;font-size:12px;min-width:28px}
+.ws-sp{color:var(--muted);opacity:.45}
+.ws-tab{position:relative}
+.ws-tab::before{content:"\2192";position:absolute;left:0;top:0;color:var(--muted);opacity:.6}
 .app-logo{width:16px;height:16px;flex:none}
 .rail{background:var(--gut);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 0;min-height:0;position:relative;z-index:5}
 body.panel-open{--side:var(--panelw)}
@@ -155,7 +160,7 @@ body.names .rail button[aria-pressed="true"]{background:var(--accent);color:#fff
 #findRepToggle.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .findbar input[type=search]{flex:0 1 260px;padding:5px 8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;font:inherit}
 .fcount{color:var(--muted);font-size:12px;min-width:90px}
-.ac{position:absolute;z-index:5;background:var(--panel2);border:1px solid var(--accent);border-radius:5px;min-width:260px;max-height:240px;overflow:auto;box-shadow:0 6px 18px rgba(0,0,0,.4);font:13px/20px var(--mono)}
+.ac{position:absolute;z-index:5;background:var(--panel2);border:1px solid var(--accent);border-radius:5px;min-width:260px;max-height:240px;overflow:auto;box-shadow:0 6px 18px rgba(0,0,0,.4);font:var(--fs,13px)/var(--lh,20px) var(--mono)}
 .ac[hidden]{display:none}
 .ac div{padding:0 10px;cursor:pointer;white-space:pre;color:var(--text)}
 .ac div.sel{background:var(--accent);color:#fff}
@@ -255,6 +260,7 @@ body.names .rail button[aria-pressed="true"]{background:var(--accent);color:#fff
   <span id="stats"></span>
   <span id="sum"></span>
   <span id="counts2"></span>
+  <span class="zoom" title="Editor zoom: Ctrl+= / Ctrl+- / Ctrl+0 or Ctrl + mouse wheel"><label class="chk" title="Show spaces as dots and tabs as arrows"><input type="checkbox" id="wsToggle"> show spaces &amp; tabs</label><button id="zoomOut" title="Zoom out (Ctrl+-)" aria-label="Zoom out">&minus;</button><button id="zoomLvl" title="Reset zoom (Ctrl+0)" aria-label="Reset zoom">100%</button><button id="zoomIn" title="Zoom in (Ctrl+=)" aria-label="Zoom in">+</button></span>
   <span class="grow"></span>
   <span id="hint" data-default="Ctrl+S save · Ctrl+/ comment · Tab indent · drop a .tcl file to open">Ctrl+S save · Ctrl+/ comment · Tab indent · drop a .tcl file to open</span>
 </footer>
@@ -678,7 +684,8 @@ function analyze(src) {
 /* ===================== UI ===================== */
 const $ = id => document.getElementById(id);
 const ed = $('src'), hl = $('hl'), gut = $('gutter'), scroller = $('scroller'), codeBox = $('code');
-const LH = 20; // line height in px, must match the CSS
+let LH = 20; // line height in px; set by zoom.js (CSS variable --lh)
+let WS_SHOW = false; // show spaces and tabs in the editor (zoom.js)
 let BM = new Set(); // find bookmarks: line numbers of the active document (see bookmarks.js)
 let BM_BASE = null;
 const SEV_RANK = { error: 3, warning: 2, info: 1 };
@@ -722,7 +729,8 @@ function refresh(runFullCheck) {
 function highlightHTML(src) {
   let out = '';
   for (const [t, s] of tokenize(src)) {
-    out += (t === 'ws' || t === 'w') ? esc(s) : '<span class="t-' + t + '">' + esc(s) + '</span>';
+    const body = WS_SHOW ? wsMarks(esc(s)) : esc(s);
+    out += (t === 'ws' || t === 'w') ? body : '<span class="t-' + t + '">' + body + '</span>';
   }
   return out;
 }
@@ -2576,6 +2584,79 @@ document.addEventListener('click', e => {
   if (e.target.id === 'dgCidr') cidrRun();
   if (e.target.id === 'dgCidrApply') cidrApply();
 });
+
+/* ===================== zoom and show spaces & tabs ===================== */
+// Zoom changes the editor font size and line height (CSS variables --fs and --lh).
+// Show spaces & tabs draws dots and arrows in the highlight layer (see highlightHTML).
+const ZOOM_SIZES = [9, 10, 11, 12, 13, 14, 16, 18, 20, 22, 24, 28, 32];
+const ZOOM_DEFAULT = 13;
+const ZOOM_KEY = 'irule-editor:zoom';
+const WS_KEY = 'irule-editor:show-ws';
+let ZOOM_I = ZOOM_SIZES.indexOf(ZOOM_DEFAULT);
+let CHAR_BASE = CHAR_W; // character width at the default size (measured in ui.js)
+
+// Markers for spaces and tabs inside already escaped text
+function wsMarks(html) {
+  if (html.indexOf(' ') < 0 && html.indexOf('\t') < 0) return html;
+  return html.replace(/ /g, '<span class="ws-sp">·</span>').replace(/\t/g, '<span class="ws-tab">\t</span>');
+}
+
+function zoomApply() {
+  const fs = ZOOM_SIZES[ZOOM_I];
+  const lh = Math.round(fs * 20 / ZOOM_DEFAULT);
+  const st = document.documentElement.style;
+  st.setProperty('--fs', fs + 'px');
+  st.setProperty('--lh', lh + 'px');
+  LH = lh;
+  CHAR_W = CHAR_BASE * fs / ZOOM_DEFAULT;
+  $('zoomLvl').textContent = Math.round(fs / ZOOM_DEFAULT * 100) + '%';
+  refresh(false);
+  try { localStorage.setItem(ZOOM_KEY, String(fs)); } catch (e) {}
+}
+
+function zoomIn() { if (ZOOM_I < ZOOM_SIZES.length - 1) { ZOOM_I++; zoomApply(); } }
+function zoomOut() { if (ZOOM_I > 0) { ZOOM_I--; zoomApply(); } }
+function zoomReset() { ZOOM_I = ZOOM_SIZES.indexOf(ZOOM_DEFAULT); zoomApply(); }
+
+function wsSet(on) {
+  WS_SHOW = on;
+  $('wsToggle').checked = on;
+  try { localStorage.setItem(WS_KEY, on ? '1' : '0'); } catch (e) {}
+  refresh(false);
+}
+
+$('zoomIn').addEventListener('click', zoomIn);
+$('zoomOut').addEventListener('click', zoomOut);
+$('zoomLvl').addEventListener('click', zoomReset);
+$('wsToggle').addEventListener('change', e => wsSet(e.target.checked));
+
+// Ctrl + "+", "-" and "0" zoom the editor (the browser zoom is not changed)
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  if (e.key === '=' || e.key === '+') { e.preventDefault(); zoomIn(); }
+  else if (e.key === '-') { e.preventDefault(); zoomOut(); }
+  else if (e.key === '0') { e.preventDefault(); zoomReset(); }
+});
+
+// Ctrl + mouse wheel over the editor
+scroller.addEventListener('wheel', e => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  if (e.deltaY < 0) zoomIn();
+  else if (e.deltaY > 0) zoomOut();
+}, { passive: false });
+
+(function zoomStart() {
+  let fs = ZOOM_DEFAULT;
+  try { fs = +localStorage.getItem(ZOOM_KEY) || ZOOM_DEFAULT; } catch (e) {}
+  const i = ZOOM_SIZES.indexOf(fs);
+  ZOOM_I = i >= 0 ? i : ZOOM_SIZES.indexOf(ZOOM_DEFAULT);
+  let on = false;
+  try { on = localStorage.getItem(WS_KEY) === '1'; } catch (e) {}
+  WS_SHOW = on;
+  $('wsToggle').checked = on;
+  zoomApply();
+})();
 
 </script>
 </body>
