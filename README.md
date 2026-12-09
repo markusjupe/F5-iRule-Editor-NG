@@ -63,6 +63,8 @@ editor and an AI assistant.
   **Lines** button also sorts the marked lines (or the whole rule) A to Z or Z to A, and
   removes duplicate lines.
   **Copy selection** copies only the marked text; **Copy** copies the whole rule.
+- **Log:** the Log button inserts a `log local0. "trace: "` line at the cursor, for tracing which
+  events and branches run. The checker reports events that have no `log` line.
 - **Viewer:** a read-only, highlighted view of the same source.
 - **Find:** Ctrl+F opens a find bar with optional match case. Find & replace (Ctrl+H or the Replace button): replace the current match, or replace all matches at once in the editor. F3 and Shift+F3
   (or Enter and Shift+Enter in the bar) go to the next and previous match.
@@ -116,8 +118,8 @@ Answers from the model are not checked by the app. Test every rule on a lab BIG-
 | Severity | Examples |
 |----------|----------|
 | Error | Unbalanced `{ }`, `[ ]` or `" "`; malformed `when` header; non-numeric priority |
-| Warning | Unknown event (or wrong case, such as `http_request`); deprecated event or command (`AUTH_SUCCESS`, `NAME::lookup`); `HTTP::` used outside `HTTP_*` events; statements outside `when`/`proc`; duplicate event with the same priority |
-| Info | Command name that is not a known Tcl/iRule command (possible typo); unknown subcommand of `HTTP::`, `TCP::`, `IP::`, `LB::`, `STREAM::` or `SSL::`; `HTTP::redirect`/`respond` not followed by `return` |
+| Warning | Unknown event (or wrong case, such as `http_request`); deprecated event or command (`AUTH_SUCCESS`, `NAME::lookup`); `HTTP::` used outside `HTTP_*` events; statements outside `when`/`proc`; duplicate event with the same priority; `class` command naming a data group that is not in the Data groups editor (or wrong case) |
+| Info | Command name that is not a known Tcl/iRule command (possible typo); unknown subcommand of `HTTP::`, `TCP::`, `IP::`, `LB::`, `STREAM::` or `SSL::`; `HTTP::redirect`/`respond` not followed by `return`; event with no `log` command; `findstr` (check its offset); comparison on `HTTP::` request data without `tolower` or `-nocase` |
 
 The checks are static. They do not compile the rule. Always test the rule on a
 lab BIG-IP (with `tmsh` or the iRule editor) before using it in production. The

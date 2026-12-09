@@ -230,7 +230,7 @@ body.names .rail button[aria-pressed="true"]{background:var(--accent);color:#fff
 <div class="layout">
 <nav class="rail" aria-label="Tools">
   <div class="rg"><button id="btnNew" data-tip="New tab with a blank iRule"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg><span class="btxt">New</span></button><button id="btnOpen" data-tip="Open a .tcl file in a new tab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="btxt">Open</span></button><button id="btnSave" data-tip="Save the rule as a .tcl file (Ctrl+S)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3"/><path d="M7 21v-7h10v7"/></svg><span class="btxt">Save</span></button><button id="btnCopy" data-tip="Copy the rule to the clipboard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="btxt">Copy</span></button><button id="btnCopySel" data-tip="Copy only the marked text (the selection) to the clipboard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z" stroke-dasharray="2 2"/><path d="M8 9h8M8 13h5"/></svg><span class="btxt">Copy selection</span></button></div>
-  <div class="rg"><button id="btnFind" data-tip="Find text in the rule (Ctrl+F)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><span class="btxt">Find</span></button><button id="btnLines" data-tip="Line operations: duplicate, move, comment, sort, remove duplicates"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/><path d="M18 9l2 3-2 3"/></svg><span class="btxt">Lines</span></button><button id="btnCompare" data-tip="Compare two open tabs line by line"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/><path d="M6 9h1M17 14h1"/></svg><span class="btxt">Compare</span></button><button id="btnDG" data-tip="Create BIG-IP data groups and show them as tmsh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span class="btxt">Data groups</span></button><button id="btnAI" data-tip="AI assistant: ask a local LLM for iRule help"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span class="btxt">AI assistant</span></button><button id="btnMeta" data-tip="Rule metadata: creator, date, version, change ID, description"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span class="btxt">Metadata</span></button><button id="btnSum" data-tip="SHA-256 checksum of the rule (first line): add or verify"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M9 12l2 2 4-4"/></svg><span class="btxt">Checksum</span></button><button id="btnAbout" data-tip="About this app"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="btxt">About</span></button><button id="btnHelp" data-tip="Help: what each feature does"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2-2.4 3.8"/><path d="M12 17h.01"/></svg><span class="btxt">Help</span></button></div>
+  <div class="rg"><button id="btnFind" data-tip="Find text in the rule (Ctrl+F)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><span class="btxt">Find</span></button><button id="btnLines" data-tip="Line operations: duplicate, move, comment, sort, remove duplicates"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/><path d="M18 9l2 3-2 3"/></svg><span class="btxt">Lines</span></button><button id="btnLog" data-tip="Insert a log line at the cursor, to trace whether an event or branch runs"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 11h8M8 15h5"/></svg><span class="btxt">Log</span></button><button id="btnCompare"data-tip="Compare two open tabs line by line"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/><path d="M6 9h1M17 14h1"/></svg><span class="btxt">Compare</span></button><button id="btnDG" data-tip="Create BIG-IP data groups and show them as tmsh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span class="btxt">Data groups</span></button><button id="btnAI" data-tip="AI assistant: ask a local LLM for iRule help"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span class="btxt">AI assistant</span></button><button id="btnMeta" data-tip="Rule metadata: creator, date, version, change ID, description"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span class="btxt">Metadata</span></button><button id="btnSum" data-tip="SHA-256 checksum of the rule (first line): add or verify"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M9 12l2 2 4-4"/></svg><span class="btxt">Checksum</span></button><button id="btnAbout" data-tip="About this app"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="btxt">About</span></button><button id="btnHelp" data-tip="Help: what each feature does"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2-2.4 3.8"/><path d="M12 17h.01"/></svg><span class="btxt">Help</span></button></div>
   <div class="rg"><div class="seg"><button id="modeEdit" class="on" data-tip="Edit the source"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg><span class="btxt">Editor</span></button><button id="modeView" data-tip="Read-only, highlighted view"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="btxt">Viewer</span></button></div><button id="btnCheck" data-tip="Run the syntax check now"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span class="btxt">Check now</span></button></div>
   <div class="rg views"><button id="tabEx" class="on" data-tip="Examples: open or close the 39 built-in iRules"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="btxt">Examples</span></button><button id="tabOl" data-tip="Outline: open or close the event blocks and procs"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v4H4zM14 14h6v4h-6zM7 10v4h7"/></svg><span class="btxt">Outline</span></button><button id="tabRef" data-tip="Reference: open or close the F5 iRules events and commands"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></svg><span class="btxt">Reference</span></button></div>
   <div class="rg names"><button id="btnNames" aria-pressed="false" data-tip="Show the feature names next to the icons (expand the menu)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="btxt">Names</span></button></div>
@@ -482,8 +482,25 @@ function tokenize(src) {
 }
 
 /* ---------- Static checker ---------- */
-function analyze(src) {
+// The data group named by a "class match/lookup/..." command on this line: its last word
+// (braces, quotes and brackets removed). Returns null when there is none or it is a variable.
+const DG_CLASS_RE = /\bclass\s+(?:match|lookup|search|element|exists|names|size|startsWith)\b(.*)$/;
+const DG_NOT_NAMES = new Set(['equals', 'starts_with', 'ends_with', 'contains', 'matches', 'eq', 'ne', 'then', 'else']);
+function dataGroupRef(line) {
+  const m = DG_CLASS_RE.exec(line);
+  if (!m) return null;
+  // nested [..] (such as [HTTP::host]) are removed; the command ends at the next ] or ;
+  const args = m[1].replace(/\[[^\[\]]*\]/g, ' ').split(/[\];]/)[0];
+  const words = args.split(/[\s{}"]+/).filter(Boolean);
+  const name = words[words.length - 1];
+  if (!name || name.startsWith('$') || DG_NOT_NAMES.has(name)) return null;
+  return name;
+}
+
+// opts.dataGroups: names of the data groups known to the editor (optional)
+function analyze(src, opts) {
   const diags = [], blocks = [], procs = new Set();
+  const dgNames = opts && opts.dataGroups ? new Set(opts.dataGroups) : null;
 
   const starts = [0];
   for (let k = 0; k < src.length; k++) if (src.charCodeAt(k) === 10) starts.push(k + 1);
@@ -659,6 +676,27 @@ function analyze(src) {
           add('info', 'I-RETURN', ln, 'HTTP::redirect / HTTP::respond is usually followed by "return"; later commands still run otherwise');
       }
 
+      // A wrong findstr offset gives wrong results without any error
+      if (/\bfindstr\b/.test(raw))
+        add('info', 'I-FINDSTR', ln, 'findstr: check that the offset and length match where the data really is in the packet; a wrong offset gives wrong results without an error');
+
+      // Comparisons are case-sensitive unless the value is lowercased first
+      if (/\bHTTP::(uri|host|header|method|path|query|cookie)\b/.test(raw) &&
+          /(\beq\b|\bne\b|==|!=|\bequals\b|\bstarts_with\b|\bends_with\b|\bcontains\b|\bstring\s+match\b)/.test(raw) &&
+          !/tolower|-nocase/.test(raw))
+        add('info', 'I-CASE', ln, 'This comparison is case-sensitive: if the case can vary, lowercase the value first ([string tolower ...]) or use string match -nocase');
+
+      // A data group named in the rule must exist, and its name is case-sensitive
+      if (dgNames) {
+        const dg = dataGroupRef(raw);
+        if (dg && !dgNames.has(dg)) {
+          const alt = [...dgNames].find(x => x.toLowerCase() === dg.toLowerCase());
+          add('warning', 'W-DATAGROUP', ln, alt
+            ? `Data group "${dg}" not found: the name is case-sensitive, use "${alt}"`
+            : `Data group "${dg}" is not in the Data groups editor: create it there, or check that it exists on the BIG-IP`);
+        }
+      }
+
       // only check statement starts: the previous code line must end a command
       let p = k - 1;
       while (p >= 0 && (!lines[p].trim() || lines[p].trim()[0] === '#')) p--;
@@ -673,6 +711,14 @@ function analyze(src) {
         }
       }
     }
+  }
+
+  // Log at least once in each event, so that you can see that it fires
+  for (const b of blocks) {
+    if (b.type !== 'when') continue;
+    const body = noComments(src.slice(b.pos + 1, b.closePos == null ? n : b.closePos));
+    if (!/(^|[\s;{\[])log\s/.test(body))
+      add('info', 'I-NOLOG', b.line, `Event ${b.event} has no log command: add a log line to confirm that the event fires`);
   }
 
   // Duplicate events
@@ -786,8 +832,13 @@ function scheduleCheck() {
   S.timer = setTimeout(() => { if ($('autoCheck').checked) runCheck(); }, 250);
 }
 
+// Names of the saved data groups; null while the data group editor is not initialized yet
+function dataGroupNames() {
+  try { return Object.keys(DG); } catch (_) { return null; }
+}
+
 function runCheck() {
-  S.analysis = analyze(ed.value);
+  S.analysis = analyze(ed.value, { dataGroups: dataGroupNames() });
   renderGutter();
   renderDiags();
   renderList();
@@ -2851,6 +2902,7 @@ function openLines() {
 }
 
 $('btnLines').addEventListener('click', openLines);
+$('btnLog').addEventListener('click', () => insertText('log local0. "trace: "'));
 $('mBody').addEventListener('click', e => {
   const b = e.target.closest('[data-op]');
   if (!b) return;
