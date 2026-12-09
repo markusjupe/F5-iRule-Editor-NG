@@ -65,6 +65,8 @@ editor and an AI assistant.
   **Copy selection** copies only the marked text; **Copy** copies the whole rule.
 - **Log:** the Log button inserts a `log local0. "trace: "` line at the cursor, for tracing which
   events and branches run. The checker reports events that have no `log` line.
+- **Print:** the Print button (or Ctrl+P) prints the rule with line numbers, in black on white.
+  Only the rule is printed, not the menus or the Problems panel.
 - **Cursor:** the Cursor button in the left menu sets the cursor shape (native, bar, block or
   underline), its color and its size. The choice is saved in the browser.
 - **Viewer:** a read-only, highlighted view of the same source.
