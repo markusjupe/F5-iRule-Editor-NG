@@ -65,6 +65,8 @@ editor and an AI assistant.
   **Copy selection** copies only the marked text; **Copy** copies the whole rule.
 - **Log:** the Log button inserts a `log local0. "trace: "` line at the cursor, for tracing which
   events and branches run. The checker reports events that have no `log` line.
+- **Cursor:** the Cursor button in the left menu sets the cursor shape (native, bar, block or
+  underline), its color and its size. The choice is saved in the browser.
 - **Viewer:** a read-only, highlighted view of the same source.
 - **Find:** Ctrl+F opens a find bar with optional match case. Find & replace (Ctrl+H or the Replace button): replace the current match, or replace all matches at once in the editor. F3 and Shift+F3
   (or Enter and Shift+Enter in the bar) go to the next and previous match.
