@@ -523,6 +523,13 @@ function tokenize(src) {
 }
 
 /* ---------- Static checker ---------- */
+// Security advisories that a rule can match: the command to look for and the warning text.
+// The configuration condition (for example an HTTP profile) cannot be seen by the checker.
+const ADVISORIES = [
+  { cmd: /\bPSC::ip_address\b/i,
+    msg: 'PSC::ip_address: F5 advisory K000163939 (CVE-2026-120285). With an HTTP profile on the virtual server, undisclosed requests can make TMM terminate and may allow remote code execution. Check the affected versions in the advisory; the profile setting cannot be checked here' }
+];
+
 // The data group named by a "class match/lookup/..." command on this line: its last word
 // (braces, quotes and brackets removed). Returns null when there is none or it is a variable.
 const DG_CLASS_RE = /\bclass\s+(?:match|lookup|search|element|exists|names|size|startsWith)\b(.*)$/;
@@ -716,6 +723,10 @@ function analyze(src, opts) {
         if (!/^(return\b|\}|else\b|elseif\b)/.test(nxt) && !/\breturn\b/.test(nxt))
           add('info', 'I-RETURN', ln, 'HTTP::redirect / HTTP::respond is usually followed by "return"; later commands still run otherwise');
       }
+
+      // Security advisories (see ADVISORIES)
+      for (const a of ADVISORIES)
+        if (a.cmd.test(raw)) add('warning', 'W-ADVISORY', ln, a.msg);
 
       // A wrong findstr offset gives wrong results without any error
       if (/\bfindstr\b/.test(raw))

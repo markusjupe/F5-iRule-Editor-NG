@@ -122,7 +122,7 @@ Answers from the model are not checked by the app. Test every rule on a lab BIG-
 | Severity | Examples |
 |----------|----------|
 | Error | Unbalanced `{ }`, `[ ]` or `" "`; malformed `when` header; non-numeric priority |
-| Warning | Unknown event (or wrong case, such as `http_request`); deprecated event or command (`AUTH_SUCCESS`, `NAME::lookup`); `HTTP::` used outside `HTTP_*` events; statements outside `when`/`proc`; duplicate event with the same priority; `class` command naming a data group that is not in the Data groups editor (or wrong case) |
+| Warning | Unknown event (or wrong case, such as `http_request`); deprecated event or command (`AUTH_SUCCESS`, `NAME::lookup`); `HTTP::` used outside `HTTP_*` events; statements outside `when`/`proc`; duplicate event with the same priority; `class` command naming a data group that is not in the Data groups editor (or wrong case); a command named in a security advisory: `PSC::ip_address` (K000163939, CVE-2026-120285; the warning also fires for the text inside a quoted string) |
 | Info | Command name that is not a known Tcl/iRule command (possible typo); unknown subcommand of `HTTP::`, `TCP::`, `IP::`, `LB::`, `STREAM::` or `SSL::`; `HTTP::redirect`/`respond` not followed by `return`; event with no `log` command; `findstr` (check its offset); comparison on `HTTP::` request data without `tolower` or `-nocase` |
 
 The checks are static. They do not compile the rule. Always test the rule on a
